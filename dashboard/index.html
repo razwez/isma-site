@@ -349,7 +349,7 @@ function renderChart() {
 function renderPosts() {
   const body = $("postRows"); body.replaceChildren();
   $("noPosts").hidden = state.posts.length > 0;
-  const accounts = new Set(["brand_ig"]);
+  const accounts = new Set(["brand_ig", "brand_tt", "sara_ig", "sara_tt", "lucy_ig", "lucy_tt"]);
   for (const p of state.posts) {
     accounts.add(p.account);
     const tr = el("tr");
