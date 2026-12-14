@@ -84,6 +84,11 @@
   [hidden] { display: none !important; }
   .plan-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
   .plan { display: grid; gap: 10px; }
+  .seg { display: inline-flex; background: var(--sand); border-radius: 12px; padding: 3px; gap: 2px; }
+  .seg button { height: 38px; background: none; border-radius: 10px; font-size: 14px; padding: 0 12px; }
+  .seg button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 3px rgba(30,26,22,.12); }
+  .hbar { height: 10px; background: var(--sand); border-radius: 99px; overflow: hidden; min-width: 80px; }
+  .hbar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
   .tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 2px solid var(--line); }
   .tabs button { background: none; border-radius: 0; height: 44px; padding: 0 14px; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; }
   .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent-edge); }
@@ -172,6 +177,24 @@
       <div class="card kpi"><div class="label">Turned paid, 7 days</div><div class="value" id="kPaid">–</div><div class="note" id="kPaidNote"></div></div>
       <div class="card kpi"><div class="label">Downloads, 7 days</div><div class="value" id="kDl">–</div><div class="note" id="kDlNote"></div></div>
       <div class="card kpi"><div class="label">Crashing?</div><div class="value" id="kCrash">–</div><div class="note" id="kCrashNote"></div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="plan-head">
+        <div>
+          <h2>Where they heard about Isma</h2>
+          <p class="sub">Each new learner’s answer in onboarding, and how many of them started a free trial.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Which learners">
+          <button type="button" data-range="launch" aria-pressed="true">Since launch</button>
+          <button type="button" data-range="7" aria-pressed="false">Last 7 days</button>
+          <button type="button" data-range="60" aria-pressed="false">60 days</button>
+        </div>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Where</th><th>People</th><th style="text-align:left;width:40%"></th><th>Started a trial</th><th>Trial rate</th></tr></thead>
+        <tbody id="heardRows"></tbody>
+      </table></div>
     </div>
 
     <div class="card" style="margin-bottom:16px">
@@ -350,6 +373,37 @@ function renderPlan() {
   if (todayRow && !planScrolled && !$("tabSchedule").hidden) { planScrolled = true; todayRow.scrollIntoView({ block: "start" }); }
 }
 
+// ---------- where they heard about Isma (the onboarding question) ----------
+const LAUNCH = "2026-12-11";
+const HEARD_NAMES = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", friend: "A friend", store: "App Store", google: "Google", other: "Other", none: "Didn’t answer yet" };
+let heardRange = "launch";
+document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+  heardRange = b.dataset.range;
+  document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  renderHeard();
+}));
+
+function renderHeard() {
+  const from = heardRange === "launch" ? LAUNCH : heardRange === "7" ? daysAgo(6) : daysAgo(60);
+  const totals = {};
+  for (const r of state.heard || []) {
+    if (r.day < from) continue;
+    const t = (totals[r.heard] ??= { people: 0, trials: 0 });
+    t.people += r.people; t.trials += r.trials;
+  }
+  const rows = Object.entries(totals).sort((a, b) => (a[0] === "none") - (b[0] === "none") || b[1].people - a[1].people);
+  const most = Math.max(1, ...rows.map(([, t]) => t.people));
+  const body = $("heardRows"); body.replaceChildren();
+  if (!rows.length) { const tr = el("tr"); tr.append(el("td", { class: "muted", colspan: "5" }, "No new learners in this period yet")); body.append(tr); return; }
+  for (const [k, t] of rows) {
+    const tr = el("tr");
+    const bar = el("div", { class: "hbar" }); bar.append(el("i", { style: `width:${(t.people / most) * 100}%` }));
+    const barCell = el("td", { style: "text-align:left" }); barCell.append(bar);
+    tr.append(el("td", {}, HEARD_NAMES[k] || k), el("td", { class: "lead" }, num(t.people)), barCell, el("td", { class: "lead" }, num(t.trials)), el("td", {}, k === "none" ? "–" : pct(t.trials, t.people)));
+    body.append(tr);
+  }
+}
+
 function renderCompare() {
   const body = $("compareRows"); body.replaceChildren();
   const today = localToday();
@@ -417,7 +471,7 @@ async function load() {
   }
   const days = {};
   for (const r of data.days) (days[r.day] ??= {})[r.source] = r.data;
-  state = { days, posts: data.posts, status: data.status, plan: data.plan || {} };
+  state = { days, posts: data.posts, status: data.status, plan: data.plan || {}, heard: data.heard || [] };
   $("app").hidden = false; $("refresh").hidden = false;
   render();
 }
@@ -438,7 +492,7 @@ const trialsAfter = (day) => { let s = 0, any = false; for (let n = 0; n <= 2; n
 // ---------- render ----------
 
 function render() {
-  renderStatus(); renderKpis(); renderPlan(); renderCompare(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel();
+  renderStatus(); renderKpis(); renderHeard(); renderPlan(); renderCompare(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel();
 }
 
 function renderStatus() {
