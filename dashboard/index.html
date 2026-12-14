@@ -83,7 +83,10 @@
   .error { color: var(--bad); font-size: 14px; min-height: 20px; }
   [hidden] { display: none !important; }
   .plan-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
-  .plan { display: grid; gap: 10px; max-height: 720px; overflow-y: auto; padding-right: 4px; }
+  .plan { display: grid; gap: 10px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 2px solid var(--line); }
+  .tabs button { background: none; border-radius: 0; height: 44px; padding: 0 14px; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent-edge); }
   .pday { display: grid; grid-template-columns: 116px 1fr; gap: 14px; padding: 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); scroll-margin-top: 4px; }
   .pday.today { border-color: var(--accent-edge); background: var(--sand); }
   .pday.past:not(.today) { opacity: .8; }
@@ -101,10 +104,6 @@
   .pticks label { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; font-weight: 600; font-size: 14px; }
   .pticks label.on { border-color: var(--known); background: var(--known-tint); }
   .pticks input { width: 20px; height: 20px; margin: 0; accent-color: var(--known); }
-  .pstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 4px; }
-  .pstats label { display: grid; gap: 2px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
-  .pstats input { height: 40px; width: 100%; font-size: 15px; text-transform: none; }
-  .pstats .auto { height: 40px; display: flex; align-items: center; font-size: 17px; font-weight: 800; color: var(--ink); }
   @media (max-width: 600px) { .pday { grid-template-columns: 1fr; gap: 8px; } .pdate { flex-direction: row; align-items: center; } }
 </style>
 </head>
@@ -134,17 +133,12 @@
   </section>
 
   <div id="app" hidden>
-    <div class="status" id="status"></div>
-    <ul class="problems" id="problems"></ul>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabBtnNumbers" data-tab="numbers">Numbers</button>
+      <button type="button" role="tab" id="tabBtnSchedule" data-tab="schedule">Posting schedule</button>
+    </nav>
 
-    <div class="grid kpis">
-      <div class="card kpi main"><div class="label">Active trials</div><div class="value" id="kActive">–</div><div class="note" id="kActiveNote"></div></div>
-      <div class="card kpi"><div class="label">New trials yesterday</div><div class="value" id="kNew">–</div><div class="note" id="kNewNote"></div></div>
-      <div class="card kpi"><div class="label">Turned paid, 7 days</div><div class="value" id="kPaid">–</div><div class="note" id="kPaidNote"></div></div>
-      <div class="card kpi"><div class="label">Downloads, 7 days</div><div class="value" id="kDl">–</div><div class="note" id="kDlNote"></div></div>
-      <div class="card kpi"><div class="label">Crashing?</div><div class="value" id="kCrash">–</div><div class="note" id="kCrashNote"></div></div>
-    </div>
-
+    <div id="tabSchedule" role="tabpanel" hidden>
     <div class="card" style="margin-bottom:16px">
       <div class="plan-head">
         <div>
@@ -159,11 +153,25 @@
 
     <div class="card" style="margin-bottom:16px">
       <h2>Brand videos compared</h2>
-      <p class="sub">The numbers you record 48 hours after each video, with RevenueCat’s new trials that day and the two days after.</p>
+      <p class="sub">Each brand video with RevenueCat’s new trials that day and over three days.</p>
       <div class="scroll"><table>
-        <thead><tr><th>Video</th><th>Posted</th><th>IG views</th><th>IG watched all</th><th>TikTok views</th><th>TikTok watched all</th><th>Trials that day</th><th>Trials, 3 days</th></tr></thead>
+        <thead><tr><th>Video</th><th>Posted</th><th>Trials that day</th><th>Trials, 3 days</th></tr></thead>
         <tbody id="compareRows"></tbody>
       </table></div>
+    </div>
+
+    </div>
+
+    <div id="tabNumbers" role="tabpanel">
+    <div class="status" id="status"></div>
+    <ul class="problems" id="problems"></ul>
+
+    <div class="grid kpis">
+      <div class="card kpi main"><div class="label">Active trials</div><div class="value" id="kActive">–</div><div class="note" id="kActiveNote"></div></div>
+      <div class="card kpi"><div class="label">New trials yesterday</div><div class="value" id="kNew">–</div><div class="note" id="kNewNote"></div></div>
+      <div class="card kpi"><div class="label">Turned paid, 7 days</div><div class="value" id="kPaid">–</div><div class="note" id="kPaidNote"></div></div>
+      <div class="card kpi"><div class="label">Downloads, 7 days</div><div class="value" id="kDl">–</div><div class="note" id="kDlNote"></div></div>
+      <div class="card kpi"><div class="label">Crashing?</div><div class="value" id="kCrash">–</div><div class="note" id="kCrashNote"></div></div>
     </div>
 
     <div class="card" style="margin-bottom:16px">
@@ -210,6 +218,7 @@
         <div class="funnel" id="funnel"></div>
       </div>
     </div>
+  </div>
   </div>
 </main>
 
@@ -286,30 +295,12 @@ async function savePlan(day, patch, undo) {
     const { data, error } = await sb.rpc("dashboard_plan_set", { p_day: day, p_patch: patch });
     if (error) throw error;
     state.plan[day] = data || {};
-    renderCompare();
   } catch (_) {
     // offline or refused: put it back as it was, and say so
     state.plan[day] = before;
     undo();
     $("planError").textContent = "That didn’t save. Check your connection and try again.";
   }
-}
-
-function numberInput(day, field, label, max) {
-  const wrap = el("label", {}, label);
-  const input = el("input", { type: "number", inputmode: "numeric", min: "0", max: String(max), step: "1", placeholder: "–" });
-  const saved = state.plan[day]?.[field];
-  if (typeof saved === "number") input.value = saved;
-  input.addEventListener("change", () => {
-    const raw = input.value.trim();
-    const value = raw === "" ? null : Math.max(0, Math.min(max, Math.round(Number(raw))));
-    if (raw !== "" && Number.isNaN(value)) { input.value = saved ?? ""; return; }
-    const previous = state.plan[day]?.[field];
-    if (value !== null) input.value = value;
-    savePlan(day, { [field]: value }, () => { input.value = typeof previous === "number" ? previous : ""; });
-  });
-  wrap.append(input);
-  return wrap;
 }
 
 function renderPlan() {
@@ -352,50 +343,31 @@ function renderPlan() {
       ticks.append(lab);
     }
     body.append(ticks);
-    if (day <= today) {
-      const stats = el("div", { class: "pstats" });
-      stats.append(
-        numberInput(day, "ig_views", "IG views, 48h", 1000000000),
-        numberInput(day, "ig_full", "IG % watched all", 100),
-        numberInput(day, "tt_views", "TikTok views, 48h", 1000000000),
-        numberInput(day, "tt_full", "TikTok % watched all", 100),
-      );
-      const trials = el("label", {}, "Trials that day");
-      trials.append(el("span", { class: "auto", title: "From RevenueCat" }, num(get(day, "revenuecat", "new_trials"))));
-      stats.append(trials);
-      body.append(stats);
-    }
     row.append(date, body);
     box.append(row);
     if (day === today) todayRow = row;
   }
-  if (todayRow && !planScrolled) { planScrolled = true; box.scrollTop = todayRow.offsetTop - box.offsetTop; }
+  if (todayRow && !planScrolled && !$("tabSchedule").hidden) { planScrolled = true; todayRow.scrollIntoView({ block: "start" }); }
 }
 
 function renderCompare() {
   const body = $("compareRows"); body.replaceChildren();
   const today = localToday();
-  const pct2 = (v) => (typeof v === "number" ? v + "%" : "–");
   let any = false;
   for (let day = PLAN_START; day <= today; day = addDays(day, 1)) {
     const p = planFor(day);
     if (!p) continue;
     any = true;
-    const s = state.plan[day] || {};
     const tr = el("tr");
     tr.append(
       el("td", { style: "white-space:normal;min-width:180px" }, p.video),
       el("td", {}, fmtDay(day)),
-      el("td", { class: "lead" }, num(s.ig_views)),
-      el("td", {}, pct2(s.ig_full)),
-      el("td", { class: "lead" }, num(s.tt_views)),
-      el("td", {}, pct2(s.tt_full)),
       el("td", {}, num(get(day, "revenuecat", "new_trials"))),
       el("td", { class: "lead" }, num(trialsAfter(day))),
     );
     body.append(tr);
   }
-  if (!any) { const tr = el("tr"); tr.append(el("td", { class: "muted", colspan: "8" }, "Nothing posted yet")); body.append(tr); }
+  if (!any) { const tr = el("tr"); tr.append(el("td", { class: "muted", colspan: "4" }, "Nothing posted yet")); body.append(tr); }
 }
 
 function el(tag, attrs = {}, text) {
@@ -635,6 +607,23 @@ function renderFunnel() {
     step.append(row, track); box.append(step);
   });
 }
+
+function openTab(name) {
+  const schedule = name === "schedule";
+  $("tabSchedule").hidden = !schedule;
+  $("tabNumbers").hidden = schedule;
+  $("tabBtnSchedule").setAttribute("aria-selected", String(schedule));
+  $("tabBtnNumbers").setAttribute("aria-selected", String(!schedule));
+  try { localStorage.setItem("dashboardTab", name); } catch (_) { /* private window: not remembered */ }
+  if (schedule) { planScrolled = false; renderPlan(); } else renderChart();
+}
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+  history.replaceState(null, "", b.dataset.tab === "schedule" ? "#schedule" : location.pathname);
+  openTab(b.dataset.tab);
+}));
+let firstTab = location.hash === "#schedule" ? "schedule" : "numbers";
+if (!location.hash) { try { firstTab = localStorage.getItem("dashboardTab") || "numbers"; } catch (_) { /* default */ } }
+openTab(firstTab);
 
 $("pDate").value = daysAgo(0);
 window.addEventListener("resize", () => { if (!$("app").hidden) renderChart(); });
