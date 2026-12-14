@@ -82,6 +82,30 @@
   #signin form { display: grid; gap: 10px; margin-top: 14px; }
   .error { color: var(--bad); font-size: 14px; min-height: 20px; }
   [hidden] { display: none !important; }
+  .plan-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .plan { display: grid; gap: 10px; max-height: 720px; overflow-y: auto; padding-right: 4px; }
+  .pday { display: grid; grid-template-columns: 116px 1fr; gap: 14px; padding: 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); scroll-margin-top: 4px; }
+  .pday.today { border-color: var(--accent-edge); background: var(--sand); }
+  .pday.past:not(.today) { opacity: .8; }
+  .pdate { font-weight: 800; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .badge { background: var(--accent); color: var(--ink); font-size: 12px; font-weight: 800; border-radius: 99px; padding: 2px 10px; }
+  .badge.all { background: var(--known-tint); color: var(--known); }
+  .pbody { min-width: 0; display: grid; gap: 6px; }
+  .pvideo { font-weight: 800; font-size: 17px; }
+  .pmeta { color: var(--muted); font-size: 15px; }
+  .pmeta bdi { color: var(--ink); font-size: 16px; }
+  .pextra { font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .pextra span { background: var(--sand); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; }
+  .pday.today .pextra span { background: var(--surface); }
+  .pticks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .pticks label { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; font-weight: 600; font-size: 14px; }
+  .pticks label.on { border-color: var(--known); background: var(--known-tint); }
+  .pticks input { width: 20px; height: 20px; margin: 0; accent-color: var(--known); }
+  .pstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 4px; }
+  .pstats label { display: grid; gap: 2px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .pstats input { height: 40px; width: 100%; font-size: 15px; text-transform: none; }
+  .pstats .auto { height: 40px; display: flex; align-items: center; font-size: 17px; font-weight: 800; color: var(--ink); }
+  @media (max-width: 600px) { .pday { grid-template-columns: 1fr; gap: 8px; } .pdate { flex-direction: row; align-items: center; } }
 </style>
 </head>
 <body>
@@ -119,6 +143,27 @@
       <div class="card kpi"><div class="label">Turned paid, 7 days</div><div class="value" id="kPaid">–</div><div class="note" id="kPaidNote"></div></div>
       <div class="card kpi"><div class="label">Downloads, 7 days</div><div class="value" id="kDl">–</div><div class="note" id="kDlNote"></div></div>
       <div class="card kpi"><div class="label">Crashing?</div><div class="value" id="kCrash">–</div><div class="note" id="kCrashNote"></div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="plan-head">
+        <div>
+          <h2>Posting schedule</h2>
+          <p class="sub">Brand: the same video on Instagram and TikTok, posted from the Pixel’s Private Space. Ticks save as you go.</p>
+        </div>
+        <button type="button" id="planPast">Show earlier days</button>
+      </div>
+      <div class="plan" id="plan"></div>
+      <p class="error" id="planError"></p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h2>Brand videos compared</h2>
+      <p class="sub">The numbers you record 48 hours after each video, with RevenueCat’s new trials that day and the two days after.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Video</th><th>Posted</th><th>IG views</th><th>IG watched all</th><th>TikTok views</th><th>TikTok watched all</th><th>Trials that day</th><th>Trials, 3 days</th></tr></thead>
+        <tbody id="compareRows"></tbody>
+      </table></div>
     </div>
 
     <div class="card" style="margin-bottom:16px">
@@ -184,7 +229,174 @@ const num = (v) => (v === undefined || v === null || Number.isNaN(v) ? "–" : M
 const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "–");
 const SOURCE_NAMES = { revenuecat: "RevenueCat", apple_sales: "Apple downloads", apple_analytics: "Apple page views and links", posthog: "PostHog", sentry: "Sentry" };
 
-let state = { days: {}, posts: [], status: [] };
+let state = { days: {}, posts: [], status: [], plan: {} };
+
+// ---------- the brand posting schedule (the user's plan of 14 Dec 2026) ----------
+// [day, short name, video, sound, sound search]. From Sat 26 Dec the page carries on by itself: each week's 7 videos,
+// filmed on a Sunday, go out one a day from the following Saturday.
+const PLAN = [
+  ["2026-12-14", "01", "Video 01 · child hook", "Umm Kulthum “Enta Omri”", "أم كلثوم انت عمري"],
+  ["2026-12-15", "09", "Video 09 · kiss (re-cut version)", "Bird whistle", "صوت صفير البلبل"],
+  ["2026-12-16", "11", "Video 11 · one month (re-cut if 09’s re-cut did better)", "Choose one", ""],
+  ["2026-12-17", "07", "Video 07 · wish I started earlier", "Choose one", ""],
+  ["2026-12-18", "02", "Video 02 · mum", "Choose one", ""],
+  ["2026-12-19", "10", "Video 10 · where to start", "Choose one", ""],
+  ["2026-12-20", "05", "Video 05 · coffee", "Choose one", ""],
+  ["2026-12-21", "12", "Video 12", "Choose one", ""],
+  ["2026-12-22", "03", "Video 03 · Fusha", "Choose one", ""],
+  ["2026-12-23", "06", "Video 06 · his family", "Choose one", ""],
+  ["2026-12-24", "08", "Video 08 · better than last month", "Choose one", ""],
+  ["2026-12-25", "04", "Video 04 · never shut up", "Choose one", ""],
+];
+const PLAN_START = "2026-12-14", BATCHES_FROM = "2026-12-26", FIRST_FILMING = "2026-12-20";
+const TICKS = [["brand_ig", "Brand Instagram"], ["brand_tt", "Brand TikTok"], ["lucy", "Lucy · 2 videos + routine"], ["sara", "Sara · 2 videos + routine"]];
+const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const dayDiff = (a, b) => Math.round((Date.parse(a + "T00:00:00Z") - Date.parse(b + "T00:00:00Z")) / DAY);
+const shortDay = (day) => new Date(day + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** The schedule's entry for a day: from the list, or one of a filmed week's videos. */
+function planFor(day, withExtras = true) {
+  const listed = PLAN.find((p) => p[0] === day);
+  let entry;
+  if (listed) entry = { day, short: listed[1], video: listed[2], sound: listed[3], search: listed[4] };
+  else if (day >= BATCHES_FROM) {
+    const n = dayDiff(day, BATCHES_FROM), week = Math.floor(n / 7), i = (n % 7) + 1;
+    const filmed = addDays(FIRST_FILMING, week * 7);
+    entry = { day, short: `${shortDay(filmed)} #${i}`, video: `Video ${i} of 7 filmed Sun ${shortDay(filmed)}`, sound: "Choose one", search: "" };
+  } else return null;
+  if (!withExtras) return entry;
+  const extras = [];
+  if (day === PLAN_START) extras.push("First post");
+  const twoBack = addDays(day, -2);
+  if (twoBack >= PLAN_START) { const earlier = planFor(twoBack, false); if (earlier) extras.push(`Log ${earlier.short}’s views (48h)`); }
+  if (new Date(day + "T00:00:00Z").getUTCDay() === 0) extras.push("Film next week’s 7 videos", "Check brand_ig installs in App Store Connect and new trials in RevenueCat");
+  entry.extras = extras;
+  return entry;
+}
+
+let showPast = false;
+let planScrolled = false;
+$("planPast").addEventListener("click", () => { showPast = !showPast; $("planPast").textContent = showPast ? "Hide earlier days" : "Show earlier days"; renderPlan(); });
+
+async function savePlan(day, patch, undo) {
+  $("planError").textContent = "";
+  const before = { ...(state.plan[day] || {}) };
+  state.plan[day] = { ...before, ...patch };
+  try {
+    const { data, error } = await sb.rpc("dashboard_plan_set", { p_day: day, p_patch: patch });
+    if (error) throw error;
+    state.plan[day] = data || {};
+    renderCompare();
+  } catch (_) {
+    // offline or refused: put it back as it was, and say so
+    state.plan[day] = before;
+    undo();
+    $("planError").textContent = "That didn’t save. Check your connection and try again.";
+  }
+}
+
+function numberInput(day, field, label, max) {
+  const wrap = el("label", {}, label);
+  const input = el("input", { type: "number", inputmode: "numeric", min: "0", max: String(max), step: "1", placeholder: "–" });
+  const saved = state.plan[day]?.[field];
+  if (typeof saved === "number") input.value = saved;
+  input.addEventListener("change", () => {
+    const raw = input.value.trim();
+    const value = raw === "" ? null : Math.max(0, Math.min(max, Math.round(Number(raw))));
+    if (raw !== "" && Number.isNaN(value)) { input.value = saved ?? ""; return; }
+    const previous = state.plan[day]?.[field];
+    if (value !== null) input.value = value;
+    savePlan(day, { [field]: value }, () => { input.value = typeof previous === "number" ? previous : ""; });
+  });
+  wrap.append(input);
+  return wrap;
+}
+
+function renderPlan() {
+  const box = $("plan"); box.replaceChildren();
+  const today = localToday();
+  const from = showPast ? PLAN_START : [addDays(today, -3), PLAN_START].sort().pop();
+  const to = addDays(today, 13);
+  let todayRow = null;
+  for (let day = from; day <= to; day = addDays(day, 1)) {
+    const p = planFor(day);
+    if (!p) continue;
+    const saved = state.plan[day] || {};
+    const allDone = TICKS.every(([k]) => saved[k]);
+    const row = el("div", { class: "pday" + (day === today ? " today" : "") + (day < today ? " past" : "") });
+    const date = el("div", { class: "pdate" }, fmtDay(day));
+    if (day === today) date.append(el("span", { class: "badge" }, "Today"));
+    if (allDone) date.append(el("span", { class: "badge all" }, "All done"));
+    const body = el("div", { class: "pbody" });
+    body.append(el("div", { class: "pvideo" }, p.video));
+    const meta = el("div", { class: "pmeta" }, "Sound: " + p.sound);
+    if (p.search) { meta.append(document.createTextNode(" · search ")); meta.append(el("bdi", { dir: "rtl", lang: "ar" }, p.search)); }
+    body.append(meta);
+    if (p.extras.length) { const ex = el("div", { class: "pextra" }); p.extras.forEach((t) => ex.append(el("span", {}, t))); body.append(ex); }
+    const ticks = el("div", { class: "pticks" });
+    for (const [key, label] of TICKS) {
+      const lab = el("label", { class: saved[key] ? "on" : "" });
+      const box2 = el("input", { type: "checkbox" });
+      box2.checked = !!saved[key];
+      box2.addEventListener("change", () => {
+        const on = box2.checked;
+        lab.className = on ? "on" : "";
+        savePlan(day, { [key]: on }, () => { box2.checked = !on; lab.className = !on ? "on" : ""; }).then(() => {
+          const done = TICKS.every(([k]) => state.plan[day]?.[k]);
+          const badge = date.querySelector(".badge.all");
+          if (done && !badge) date.append(el("span", { class: "badge all" }, "All done"));
+          if (!done && badge) badge.remove();
+        });
+      });
+      lab.append(box2, document.createTextNode(label));
+      ticks.append(lab);
+    }
+    body.append(ticks);
+    if (day <= today) {
+      const stats = el("div", { class: "pstats" });
+      stats.append(
+        numberInput(day, "ig_views", "IG views, 48h", 1000000000),
+        numberInput(day, "ig_full", "IG % watched all", 100),
+        numberInput(day, "tt_views", "TikTok views, 48h", 1000000000),
+        numberInput(day, "tt_full", "TikTok % watched all", 100),
+      );
+      const trials = el("label", {}, "Trials that day");
+      trials.append(el("span", { class: "auto", title: "From RevenueCat" }, num(get(day, "revenuecat", "new_trials"))));
+      stats.append(trials);
+      body.append(stats);
+    }
+    row.append(date, body);
+    box.append(row);
+    if (day === today) todayRow = row;
+  }
+  if (todayRow && !planScrolled) { planScrolled = true; box.scrollTop = todayRow.offsetTop - box.offsetTop; }
+}
+
+function renderCompare() {
+  const body = $("compareRows"); body.replaceChildren();
+  const today = localToday();
+  const pct2 = (v) => (typeof v === "number" ? v + "%" : "–");
+  let any = false;
+  for (let day = PLAN_START; day <= today; day = addDays(day, 1)) {
+    const p = planFor(day);
+    if (!p) continue;
+    any = true;
+    const s = state.plan[day] || {};
+    const tr = el("tr");
+    tr.append(
+      el("td", { style: "white-space:normal;min-width:180px" }, p.video),
+      el("td", {}, fmtDay(day)),
+      el("td", { class: "lead" }, num(s.ig_views)),
+      el("td", {}, pct2(s.ig_full)),
+      el("td", { class: "lead" }, num(s.tt_views)),
+      el("td", {}, pct2(s.tt_full)),
+      el("td", {}, num(get(day, "revenuecat", "new_trials"))),
+      el("td", { class: "lead" }, num(trialsAfter(day))),
+    );
+    body.append(tr);
+  }
+  if (!any) { const tr = el("tr"); tr.append(el("td", { class: "muted", colspan: "8" }, "Nothing posted yet")); body.append(tr); }
+}
 
 function el(tag, attrs = {}, text) {
   const e = document.createElement(tag);
@@ -233,7 +445,7 @@ async function load() {
   }
   const days = {};
   for (const r of data.days) (days[r.day] ??= {})[r.source] = r.data;
-  state = { days, posts: data.posts, status: data.status };
+  state = { days, posts: data.posts, status: data.status, plan: data.plan || {} };
   $("app").hidden = false; $("refresh").hidden = false;
   render();
 }
@@ -254,7 +466,7 @@ const trialsAfter = (day) => { let s = 0, any = false; for (let n = 0; n <= 2; n
 // ---------- render ----------
 
 function render() {
-  renderStatus(); renderKpis(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel();
+  renderStatus(); renderKpis(); renderPlan(); renderCompare(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel();
 }
 
 function renderStatus() {
