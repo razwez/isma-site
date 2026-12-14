@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Isma Dashboard</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap">
+<!--
+  Isma's private dashboard (14 Dec 2026). The page holds no data: it signs an admin in with an emailed code and
+  reads public.dashboard_read, which refuses everyone else (supabase/migrations/20261214210826_dashboard.sql).
+  The numbers are collected by supabase/functions/dashboard-collect. The key below is the public one the app ships.
+-->
+<style>
+  :root {
+    --bg: #fffbf3; --surface: #ffffff; --sand: #fff1d6; --line: #f0e4cc; --ink: #1e1a16; --muted: #6b6158;
+    --accent: #ffc233; --accent-edge: #e0a21a; --learning: #c2410c; --known: #0f766e; --known-tint: #ddf2ec;
+    --bad: #b42318; --bad-tint: #fde7e4; --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 "Figtree", -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-left)) 60px max(16px, env(safe-area-inset-right)); }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  header img { height: 28px; }
+  header h1 { font-size: 20px; margin: 0; font-weight: 800; }
+  header .grow { flex: 1; }
+  .updated { color: var(--muted); font-size: 14px; }
+  button, .btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; height: 40px; padding: 0 16px; cursor: pointer; background: var(--sand); color: var(--ink); }
+  button.primary { background: var(--accent); box-shadow: 0 3px 0 var(--accent-edge); }
+  button:disabled { opacity: .5; cursor: default; }
+  input, select { font: inherit; height: 44px; border: 2px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); min-width: 0; }
+  input:focus { outline: none; border-color: var(--accent-edge); }
+  .card { background: var(--surface); border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 2px rgba(30,26,22,.06), 0 6px 20px rgba(30,26,22,.06); min-width: 0; }
+  .card h2 { font-size: 17px; margin: 0 0 4px; font-weight: 800; }
+  .card .sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+  .grid { display: grid; gap: 16px; margin-bottom: 16px; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .two { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .kpi { padding: 16px 18px; }
+  .kpi .label { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .value { font-size: 36px; font-weight: 800; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .kpi .note { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .kpi.main { background: var(--ink); color: var(--bg); }
+  .kpi.main .label, .kpi.main .note { color: #d9cfc2; }
+  .kpi.main .value { color: var(--accent); font-size: 44px; }
+  .yes { color: var(--bad); } .no { color: var(--known); }
+  .status { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--known); } .dot.bad { background: var(--bad); }
+  .problems { margin: -6px 0 16px; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
+  .problems li { margin: 2px 0; } .problems b { color: var(--ink); }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th { text-align: right; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; padding: 6px 8px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+  td { text-align: right; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  td.lead { font-weight: 800; }
+  td.posts { text-align: left; white-space: normal; color: var(--muted); font-size: 14px; min-width: 160px; }
+  .muted { color: var(--muted); }
+  .chart { width: 100%; height: 220px; display: block; }
+  .chart .bar { fill: var(--accent); } .chart .bar:hover { fill: var(--accent-edge); }
+  .chart .post { fill: var(--learning); }
+  .chart text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+  .chart .grid-line { stroke: var(--line); }
+  .tip { min-height: 22px; font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .funnel .step { margin: 10px 0; }
+  .funnel .row { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 4px; }
+  .funnel .track { height: 12px; background: var(--sand); border-radius: 99px; overflow: hidden; }
+  .funnel .fill { height: 100%; background: var(--known); border-radius: 99px; }
+  form.add { display: grid; grid-template-columns: 150px 1fr 1.4fr 1fr auto; gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 760px) { form.add { grid-template-columns: 1fr 1fr; } form.add button { grid-column: span 2; } }
+  .del { background: none; color: var(--muted); height: 32px; padding: 0 8px; font-weight: 600; }
+  .del:hover { color: var(--bad); }
+  a { color: var(--learning); }
+  #signin { max-width: 420px; margin: 12vh auto 0; }
+  #signin form { display: grid; gap: 10px; margin-top: 14px; }
+  .error { color: var(--bad); font-size: 14px; min-height: 20px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="../assets/isma-wordmark.svg" alt="Isma">
+    <h1>Dashboard</h1>
+    <span class="grow"></span>
+    <span class="updated" id="updated"></span>
+    <button id="refresh" hidden>Refresh</button>
+    <button id="signout" hidden>Sign out</button>
+  </header>
+
+  <section id="signin" class="card" hidden>
+    <h2>Sign in</h2>
+    <p class="sub">Admins only. We’ll email you a code.</p>
+    <form id="emailForm">
+      <input id="email" type="email" autocomplete="email" placeholder="you@theisma.app" required>
+      <button class="primary" type="submit">Send code</button>
+    </form>
+    <form id="codeForm" hidden>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email" required>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+    <p class="error" id="signinError"></p>
+  </section>
+
+  <div id="app" hidden>
+    <div class="status" id="status"></div>
+    <ul class="problems" id="problems"></ul>
+
+    <div class="grid kpis">
+      <div class="card kpi main"><div class="label">Active trials</div><div class="value" id="kActive">–</div><div class="note" id="kActiveNote"></div></div>
+      <div class="card kpi"><div class="label">New trials yesterday</div><div class="value" id="kNew">–</div><div class="note" id="kNewNote"></div></div>
+      <div class="card kpi"><div class="label">Turned paid, 7 days</div><div class="value" id="kPaid">–</div><div class="note" id="kPaidNote"></div></div>
+      <div class="card kpi"><div class="label">Downloads, 7 days</div><div class="value" id="kDl">–</div><div class="note" id="kDlNote"></div></div>
+      <div class="card kpi"><div class="label">Crashing?</div><div class="value" id="kCrash">–</div><div class="note" id="kCrashNote"></div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h2>New trials per day</h2>
+      <p class="sub">Last 30 days. A red dot under a day means you logged a post that day. Tap a bar for details.</p>
+      <svg class="chart" id="chart" role="img" aria-label="New trials per day"></svg>
+      <div class="legend"><span><i style="background:var(--accent)"></i>New trials</span><span><i style="background:var(--learning);border-radius:50%"></i>Post logged</span></div>
+      <div class="tip" id="tip"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h2>Posts</h2>
+      <p class="sub">Log each post. “Trials after” counts new trials on the day it went out and the two days after.</p>
+      <form class="add" id="postForm">
+        <input type="date" id="pDate" required aria-label="Date posted">
+        <input id="pAccount" list="accounts" placeholder="Account, e.g. brand_ig" required maxlength="60" aria-label="Account">
+        <input id="pLink" type="url" placeholder="Link (optional)" maxlength="500" aria-label="Link">
+        <input id="pNote" placeholder="Note (optional)" maxlength="200" aria-label="Note">
+        <button class="primary" type="submit">Add post</button>
+        <datalist id="accounts"></datalist>
+      </form>
+      <div class="scroll"><table><thead><tr><th>Date</th><th style="text-align:left">Account</th><th style="text-align:left">Note</th><th>Trials after</th><th></th></tr></thead><tbody id="postRows"></tbody></table></div>
+      <p class="muted" id="noPosts" hidden>No posts logged yet.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h2>Day by day</h2>
+      <p class="sub">Last 14 days, newest first. Apple’s numbers arrive a day or two late.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Date</th><th>New trials</th><th>Active trials</th><th>Turned paid</th><th>Downloads</th><th>Page views</th><th>View → download</th><th style="text-align:left">Posts</th></tr></thead>
+        <tbody id="dayRows"></tbody>
+      </table></div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <h2>Tracking links</h2>
+        <p class="sub">First-time downloads by link, last 7 days. Apple hides a link until it has 5 downloads.</p>
+        <div class="scroll"><table><thead><tr><th>Link</th><th>Downloads</th></tr></thead><tbody id="linkRows"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>Before the paywall</h2>
+        <p class="sub">People at each step, last 7 days (PostHog).</p>
+        <div class="funnel" id="funnel"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL = "https://oyrdxzgwwkzplpueapwl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZRVYnyQ1FWEbcloMzTz5mQ_t7qE76yN";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (id) => document.getElementById(id);
+
+const DAY = 86400000;
+const iso = (d) => d.toISOString().slice(0, 10);
+const daysAgo = (n) => iso(new Date(Date.now() - n * DAY));
+const addDays = (day, n) => iso(new Date(Date.parse(day + "T00:00:00Z") + n * DAY));
+const fmtDay = (day) => new Date(day + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const num = (v) => (v === undefined || v === null || Number.isNaN(v) ? "–" : Math.round(v).toLocaleString("en-GB"));
+const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "–");
+const SOURCE_NAMES = { revenuecat: "RevenueCat", apple_sales: "Apple downloads", apple_analytics: "Apple page views and links", posthog: "PostHog", sentry: "Sentry" };
+
+let state = { days: {}, posts: [], status: [] };
+
+function el(tag, attrs = {}, text) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// ---------- sign-in ----------
+
+async function show() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) { $("signin").hidden = false; $("app").hidden = true; $("refresh").hidden = $("signout").hidden = true; return; }
+  $("signin").hidden = true;
+  $("signout").hidden = false;
+  await load();
+}
+
+let pendingEmail = "";
+$("emailForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("signinError").textContent = "";
+  pendingEmail = $("email").value.trim().toLowerCase();
+  const { error } = await sb.auth.signInWithOtp({ email: pendingEmail, options: { shouldCreateUser: false } });
+  if (error) { $("signinError").textContent = "Couldn’t send a code to that address."; return; }
+  $("emailForm").hidden = true; $("codeForm").hidden = false; $("code").focus();
+});
+$("codeForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("signinError").textContent = "";
+  const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token: $("code").value.replace(/\D/g, ""), type: "email" });
+  if (error) { $("signinError").textContent = "That code didn’t work. Check it, or send a new one."; return; }
+  show();
+});
+$("signout").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+
+// ---------- data ----------
+
+async function load() {
+  const { data, error } = await sb.rpc("dashboard_read", { p_from: daysAgo(60) });
+  if (error) {
+    await sb.auth.signOut();
+    $("signin").hidden = false; $("app").hidden = true; $("signout").hidden = true;
+    $("signinError").textContent = /not-admin/.test(error.message) ? "That account isn’t an admin." : "Couldn’t load the dashboard. Try again.";
+    return;
+  }
+  const days = {};
+  for (const r of data.days) (days[r.day] ??= {})[r.source] = r.data;
+  state = { days, posts: data.posts, status: data.status };
+  $("app").hidden = false; $("refresh").hidden = false;
+  render();
+}
+
+$("refresh").addEventListener("click", async () => {
+  const b = $("refresh");
+  b.disabled = true; b.textContent = "Refreshing…";
+  try { await sb.functions.invoke("dashboard-collect", { body: {} }); } catch (_) { /* the page still reloads what's saved */ }
+  await load();
+  b.disabled = false; b.textContent = "Refresh";
+});
+
+const get = (day, source, field) => state.days[day]?.[source]?.[field];
+const sum = (from, to, source, field) => { let s = 0, any = false; for (let n = from; n <= to; n++) { const v = get(daysAgo(n), source, field); if (typeof v === "number") { s += v; any = true; } } return any ? s : undefined; };
+const postsOn = (day) => state.posts.filter((p) => p.posted_on === day);
+const trialsAfter = (day) => { let s = 0, any = false; for (let n = 0; n <= 2; n++) { const d = addDays(day, n); if (d > daysAgo(0)) break; const v = get(d, "revenuecat", "new_trials"); if (typeof v === "number") { s += v; any = true; } } return any ? s : undefined; };
+
+// ---------- render ----------
+
+function render() {
+  renderStatus(); renderKpis(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel();
+}
+
+function renderStatus() {
+  const box = $("status"); box.replaceChildren();
+  const problems = $("problems"); problems.replaceChildren();
+  const bySource = Object.fromEntries(state.status.map((s) => [s.source, s]));
+  let latest = 0;
+  for (const [source, name] of Object.entries(SOURCE_NAMES)) {
+    const s = bySource[source];
+    const pill = el("span", { class: "pill" });
+    pill.append(el("span", { class: "dot " + (s ? (s.ok ? "ok" : "bad") : "") }), document.createTextNode(name));
+    box.append(pill);
+    if (s && !s.ok) { const li = el("li"); li.append(el("b", {}, name + ": "), document.createTextNode(s.message || "failed")); problems.append(li); }
+    if (s) latest = Math.max(latest, Date.parse(s.at));
+  }
+  $("updated").textContent = latest ? "Updated " + new Date(latest).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "Not collected yet";
+}
+
+function renderKpis() {
+  const now = state.days[daysAgo(0)]?.revenuecat_now;
+  let active = now?.active_trials;
+  if (active === undefined) for (let n = 0; n < 7 && active === undefined; n++) active = get(daysAgo(n), "revenuecat", "active_trials");
+  $("kActive").textContent = num(active);
+  const weekAgo = get(daysAgo(7), "revenuecat", "active_trials");
+  $("kActiveNote").textContent = typeof weekAgo === "number" && typeof active === "number" ? `${active - weekAgo >= 0 ? "+" : ""}${active - weekAgo} on a week ago` : "Running right now";
+
+  $("kNew").textContent = num(get(daysAgo(1), "revenuecat", "new_trials"));
+  const week = sum(1, 7, "revenuecat", "new_trials");
+  $("kNewNote").textContent = week !== undefined ? `${num(week)} in the last 7 days` : "";
+
+  $("kPaid").textContent = num(sum(1, 7, "revenuecat", "trials_converted"));
+  const paid = now?.active_subscriptions;
+  $("kPaidNote").textContent = typeof paid === "number" ? `${num(paid)} paying now` : "";
+
+  const dl = sum(1, 7, "apple_sales", "downloads");
+  $("kDl").textContent = num(dl);
+  const views = sum(1, 7, "apple_analytics", "page_views"), adl = sum(1, 7, "apple_analytics", "downloads");
+  $("kDlNote").textContent = views ? `${pct(adl || 0, views)} of page views download` : "";
+
+  let crashed = 0, sessions = 0, issues;
+  for (let n = 0; n <= 1; n++) { const s = state.days[daysAgo(n)]?.sentry; if (s) { crashed += s.crashed || 0; sessions += s.sessions || 0; if (s.new_issues !== undefined) issues = s.new_issues; } }
+  const known = state.status.some((s) => s.source === "sentry" && s.ok);
+  const k = $("kCrash");
+  k.textContent = known ? (crashed > 0 ? "Yes" : "No") : "–";
+  k.className = "value " + (known ? (crashed > 0 ? "yes" : "no") : "");
+  $("kCrashNote").textContent = known ? `${num(crashed)} crashed of ${num(sessions)} sessions, 2 days${issues ? `; ${issues} new issue${issues === 1 ? "" : "s"}` : ""}` : "";
+}
+
+function renderChart() {
+  const svg = $("chart"); svg.replaceChildren();
+  const W = svg.clientWidth || 600, H = 220, padL = 28, padB = 36, padT = 10;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const NS = "http://www.w3.org/2000/svg";
+  const days = []; for (let n = 30; n >= 1; n--) days.push(daysAgo(n));
+  const values = days.map((d) => get(d, "revenuecat", "new_trials") ?? 0);
+  const max = Math.max(4, ...values);
+  const step = Math.ceil(max / 4);
+  const top = step * 4;
+  const plotH = H - padB - padT, bw = (W - padL) / days.length;
+  const y = (v) => padT + plotH - (v / top) * plotH;
+  for (let v = 0; v <= top; v += step) {
+    const line = document.createElementNS(NS, "line");
+    line.setAttribute("x1", padL); line.setAttribute("x2", W); line.setAttribute("y1", y(v)); line.setAttribute("y2", y(v)); line.setAttribute("class", "grid-line");
+    const t = document.createElementNS(NS, "text"); t.setAttribute("x", padL - 6); t.setAttribute("y", y(v) + 4); t.setAttribute("text-anchor", "end"); t.textContent = v;
+    svg.append(line, t);
+  }
+  days.forEach((d, i) => {
+    const x = padL + i * bw;
+    const r = document.createElementNS(NS, "rect");
+    const h = Math.max(values[i] ? 2 : 0, (values[i] / top) * plotH);
+    r.setAttribute("x", x + bw * 0.15); r.setAttribute("width", bw * 0.7); r.setAttribute("y", padT + plotH - h); r.setAttribute("height", h); r.setAttribute("rx", 3); r.setAttribute("class", "bar");
+    const hit = document.createElementNS(NS, "rect");
+    hit.setAttribute("x", x); hit.setAttribute("width", bw); hit.setAttribute("y", 0); hit.setAttribute("height", H); hit.setAttribute("fill", "transparent");
+    const tip = () => {
+      const ps = postsOn(d);
+      $("tip").textContent = `${fmtDay(d)}: ${values[i]} new trial${values[i] === 1 ? "" : "s"}` + (ps.length ? ` · posts: ${ps.map((p) => p.account + (p.note ? ` (${p.note})` : "")).join(", ")}` : "");
+    };
+    hit.addEventListener("mouseenter", tip); hit.addEventListener("click", tip);
+    svg.append(r);
+    if (postsOn(d).length) {
+      const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", x + bw / 2); c.setAttribute("cy", H - padB + 9); c.setAttribute("r", 4); c.setAttribute("class", "post"); svg.append(c);
+    }
+    if (i % 5 === 4 || i === days.length - 1) {
+      const t = document.createElementNS(NS, "text"); t.setAttribute("x", x + bw / 2); t.setAttribute("y", H - 6); t.setAttribute("text-anchor", "middle");
+      t.textContent = new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+      svg.append(t);
+    }
+    svg.append(hit);
+  });
+}
+
+function renderPosts() {
+  const body = $("postRows"); body.replaceChildren();
+  $("noPosts").hidden = state.posts.length > 0;
+  const accounts = new Set(["brand_ig"]);
+  for (const p of state.posts) {
+    accounts.add(p.account);
+    const tr = el("tr");
+    tr.append(el("td", {}, fmtDay(p.posted_on)));
+    const acc = el("td", { style: "text-align:left" });
+    if (p.link && /^https:\/\//.test(p.link)) { const a = el("a", { href: p.link, target: "_blank", rel: "noopener" }, p.account); acc.append(a); } else acc.textContent = p.account;
+    tr.append(acc, el("td", { class: "posts" }, p.note || ""), el("td", { class: "lead" }, num(trialsAfter(p.posted_on))));
+    const del = el("button", { class: "del", type: "button" }, "Delete");
+    let armed = false;
+    del.addEventListener("click", async () => {
+      if (!armed) { armed = true; del.textContent = "Sure?"; setTimeout(() => { armed = false; del.textContent = "Delete"; }, 3000); return; }
+      await sb.rpc("dashboard_post_delete", { p_id: p.id }); load();
+    });
+    const td = el("td"); td.append(del); tr.append(td);
+    body.append(tr);
+  }
+  const list = $("accounts"); list.replaceChildren(...[...accounts].map((a) => el("option", { value: a })));
+}
+
+$("postForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const { error } = await sb.rpc("dashboard_post_add", { p_posted_on: $("pDate").value, p_account: $("pAccount").value, p_link: $("pLink").value, p_note: $("pNote").value });
+  if (error) { alertLine("Couldn’t save that post."); return; }
+  $("pLink").value = ""; $("pNote").value = "";
+  load();
+});
+function alertLine(text) { $("tip").textContent = text; }
+
+function renderDays() {
+  const body = $("dayRows"); body.replaceChildren();
+  for (let n = 0; n < 14; n++) {
+    const d = daysAgo(n);
+    const views = get(d, "apple_analytics", "page_views"), adl = get(d, "apple_analytics", "downloads");
+    const tr = el("tr");
+    tr.append(
+      el("td", {}, n === 0 ? "Today" : fmtDay(d)),
+      el("td", { class: "lead" }, num(get(d, "revenuecat", "new_trials"))),
+      el("td", {}, num(get(d, "revenuecat", "active_trials"))),
+      el("td", {}, num(get(d, "revenuecat", "trials_converted"))),
+      el("td", {}, num(get(d, "apple_sales", "downloads") ?? adl)),
+      el("td", {}, num(views)),
+      el("td", {}, views ? pct(adl || 0, views) : "–"),
+      el("td", { class: "posts" }, postsOn(d).map((p) => p.account).join(", ")),
+    );
+    body.append(tr);
+  }
+}
+
+function renderLinks() {
+  const totals = {};
+  for (let n = 1; n <= 7; n++) for (const [k, v] of Object.entries(get(daysAgo(n), "apple_analytics", "links") || {})) totals[k] = (totals[k] || 0) + v;
+  const body = $("linkRows"); body.replaceChildren();
+  const rows = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  if (!rows.length) { const tr = el("tr"); tr.append(el("td", { class: "muted", colspan: "2" }, "Nothing yet")); body.append(tr); return; }
+  const names = { "(App Store search)": "App Store search", "(App Store browse)": "App Store browse", "(Web referrer)": "Websites", "(App referrer)": "Other apps", "(Unavailable)": "Unknown" };
+  for (const [k, v] of rows) { const tr = el("tr"); tr.append(el("td", {}, names[k] || k), el("td", { class: "lead" }, num(v))); body.append(tr); }
+}
+
+function renderFunnel() {
+  const box = $("funnel"); box.replaceChildren();
+  const steps = [["installs", "Opened the app for the first time"], ["onboarding_finished", "Finished the questions"], ["trial_started", "Started a trial"]];
+  const totals = steps.map(([f]) => sum(0, 6, "posthog", f));
+  if (totals.every((t) => t === undefined)) { box.append(el("p", { class: "muted" }, "Nothing yet")); return; }
+  const first = totals[0] || 0;
+  steps.forEach(([, label], i) => {
+    const v = totals[i] || 0;
+    const step = el("div", { class: "step" });
+    const row = el("div", { class: "row" });
+    row.append(el("span", {}, label), el("b", {}, `${num(v)}${i ? `  ·  ${pct(v, totals[i - 1] || 0)} of the step before` : ""}`));
+    const track = el("div", { class: "track" }); const fill = el("div", { class: "fill", style: `width:${first ? Math.min(100, (v / first) * 100) : 0}%` }); track.append(fill);
+    step.append(row, track); box.append(step);
+  });
+}
+
+$("pDate").value = daysAgo(0);
+window.addEventListener("resize", () => { if (!$("app").hidden) renderChart(); });
+show();
+</script>
+</body>
+</html>
