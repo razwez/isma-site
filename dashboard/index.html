@@ -479,7 +479,9 @@ async function load() {
 $("refresh").addEventListener("click", async () => {
   const b = $("refresh");
   b.disabled = true; b.textContent = "Refreshing…";
-  try { await sb.functions.invoke("dashboard-collect", { body: {} }); } catch (_) { /* the page still reloads what's saved */ }
+  // wait at most 25 seconds: a slow service mustn't freeze the page; it then shows what's saved
+  const giveUp = new Promise((done) => setTimeout(done, 25000));
+  try { await Promise.race([sb.functions.invoke("dashboard-collect", { body: {} }), giveUp]); } catch (_) { /* the page still reloads what's saved */ }
   await load();
   b.disabled = false; b.textContent = "Refresh";
 });
