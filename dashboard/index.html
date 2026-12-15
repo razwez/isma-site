@@ -59,6 +59,9 @@
   td { text-align: right; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; }
   td.lead { font-weight: 800; }
+  table.rules th, table.rules td { text-align: left; white-space: normal; vertical-align: top; }
+  table.rules td { min-width: 200px; line-height: 1.45; }
+  table.rules td:first-child { min-width: 0; font-weight: 800; white-space: nowrap; }
   td.posts { text-align: left; white-space: normal; color: var(--muted); font-size: 14px; min-width: 160px; }
   .muted { color: var(--muted); }
   .chart { width: 100%; height: 220px; display: block; }
@@ -141,7 +144,36 @@
     <nav class="tabs" role="tablist">
       <button type="button" role="tab" id="tabBtnNumbers" data-tab="numbers">Numbers</button>
       <button type="button" role="tab" id="tabBtnSchedule" data-tab="schedule">Posting schedule</button>
+      <button type="button" role="tab" id="tabBtnRules" data-tab="rules">Posting rules</button>
     </nav>
+
+    <div id="tabRules" role="tabpanel" hidden>
+    <div class="card" style="margin-bottom:16px">
+      <h2>Posting rules</h2>
+      <p class="sub">The daily rules for the brand account and for Lucy and Sara.</p>
+      <div class="scroll"><table class="rules">
+        <thead><tr><th>Rule</th><th>Isma brand (@theisma_app)</th><th>Lucy and Sara (UGC)</th></tr></thead>
+        <tbody>
+          <tr><td>Where it lives</td><td>Pixel <b>Private Space</b>, own Instagram and TikTok installs. The laptop can post for the brand too.</td><td>Pixel, <b>normal</b> Instagram and TikTok apps. Never in Private Space or on the laptop.</td></tr>
+          <tr><td>Account type</td><td>Instagram: <b>Creator</b>. TikTok: <b>personal</b>.</td><td>Personal on both</td></tr>
+          <tr><td>Posts</td><td><b>1 a day</b>, the same video on Instagram and TikTok, around <b>7pm UK</b></td><td><b>2 a day each</b> (Fastlane: human hook, then app demo)</td></tr>
+          <tr><td>Content</td><td>Faceless study videos: book shots, then the app on the Pixel, with the hook text in the middle</td><td>Learner-style videos</td></tr>
+          <tr><td>Filming</td><td>Batch of 7 every Sunday</td><td>Batch the week’s videos in one sitting</td></tr>
+          <tr><td>Sound</td><td>Old Arabic music or trending sounds; note which one goes with each video</td><td>Trending sounds</td></tr>
+          <tr><td>Browse</td><td>About 5 min, watch to the end</td><td>10–15 min, watch to the end</td></tr>
+          <tr><td>Follow</td><td>5–10 a day, niche creators only</td><td>15–20 a day</td></tr>
+          <tr><td>Like</td><td>3–5</td><td>4–5</td></tr>
+          <tr><td>Comment</td><td>Very rarely: only on posts asking how to learn Arabic (e.g. a 👀). No links.</td><td>4–5 real, full-sentence comments a day</td></tr>
+          <tr><td>Stories</td><td>No made-up stories. Sharing your own reel on Instagram is optional.</td><td>1 a day</td></tr>
+          <tr><td>Competitors</td><td>Watch only, don’t follow</td><td>Can follow</td></tr>
+          <tr><td>Each other</td><td>Never follow, like or repost Lucy or Sara</td><td>Never interact with the brand account</td></tr>
+          <tr><td>Bio</td><td>Instagram: App Store link (brand_ig). TikTok: “Search Isma: Learn Arabic Fast on the App Store” until 1,000 followers.</td><td>“Learning Egyptian Arabic 🇪🇬”</td></tr>
+          <tr><td>Tracking</td><td>Log views and % watched in full after 48h, plus trials that day</td><td>Same</td></tr>
+          <tr><td>Avoid</td><td>Business account (loses music), Facebook link, ads for now</td><td>Mentioning the brand account, posting links, liking dozens of posts in a row</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    </div>
 
     <div id="tabSchedule" role="tabpanel" hidden>
     <div class="card" style="margin-bottom:16px">
@@ -665,19 +697,20 @@ function renderFunnel() {
 }
 
 function openTab(name) {
-  const schedule = name === "schedule";
-  $("tabSchedule").hidden = !schedule;
-  $("tabNumbers").hidden = schedule;
-  $("tabBtnSchedule").setAttribute("aria-selected", String(schedule));
-  $("tabBtnNumbers").setAttribute("aria-selected", String(!schedule));
+  const tabs = { numbers: "Numbers", schedule: "Schedule", rules: "Rules" };
+  if (!tabs[name]) name = "numbers";
+  for (const [key, id] of Object.entries(tabs)) {
+    $("tab" + id).hidden = key !== name;
+    $("tabBtn" + id).setAttribute("aria-selected", String(key === name));
+  }
   try { localStorage.setItem("dashboardTab", name); } catch (_) { /* private window: not remembered */ }
-  if (schedule) { planScrolled = false; renderPlan(); } else renderChart();
+  if (name === "schedule") { planScrolled = false; renderPlan(); } else if (name === "numbers") renderChart();
 }
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
-  history.replaceState(null, "", b.dataset.tab === "schedule" ? "#schedule" : location.pathname);
+  history.replaceState(null, "", b.dataset.tab === "numbers" ? location.pathname : "#" + b.dataset.tab);
   openTab(b.dataset.tab);
 }));
-let firstTab = location.hash === "#schedule" ? "schedule" : "numbers";
+let firstTab = ["schedule", "rules"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "numbers";
 if (!location.hash) { try { firstTab = localStorage.getItem("dashboardTab") || "numbers"; } catch (_) { /* default */ } }
 openTab(firstTab);
 
