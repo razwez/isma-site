@@ -59,6 +59,9 @@
   td { text-align: right; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; }
   td.lead { font-weight: 800; }
+  .note-edit { width: 100%; min-width: 160px; height: 36px; padding: 0 8px; font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 1px dashed var(--line); border-radius: 8px; }
+  .note-edit:focus { border-style: solid; border-color: var(--accent-edge); outline: none; background: var(--surface); }
+  .note-edit.failed { border-color: var(--bad); }
   table.rules th, table.rules td { text-align: left; white-space: normal; vertical-align: top; }
   table.rules td { min-width: 200px; line-height: 1.45; }
   table.rules td:first-child { min-width: 0; font-weight: 800; white-space: nowrap; }
@@ -628,7 +631,22 @@ function renderPosts() {
     tr.append(el("td", {}, fmtDay(p.posted_on)));
     const acc = el("td", { style: "text-align:left" });
     if (p.link && /^https:\/\//.test(p.link)) { const a = el("a", { href: p.link, target: "_blank", rel: "noopener" }, p.account); acc.append(a); } else acc.textContent = p.account;
-    tr.append(acc, el("td", { class: "posts" }, p.note || ""), el("td", { class: "lead" }, num(trialsAfter(p.posted_on))));
+    // The note can be written or changed any time: it saves on Enter or when the box loses focus.
+    const note = el("input", { class: "note-edit", maxlength: "200", placeholder: "Add a note", "aria-label": "Note for this post" });
+    note.value = p.note || "";
+    let saved = note.value;
+    const saveNote = async () => {
+      const text = note.value.trim();
+      if (text === saved) return;
+      const before = saved; saved = text; p.note = text || null; note.classList.remove("failed");
+      let failed = false;
+      try { const { error } = await sb.rpc("dashboard_post_note", { p_id: p.id, p_note: text }); failed = !!error; } catch (_) { failed = true; }
+      if (failed) { saved = before; p.note = before || null; note.value = before; note.classList.add("failed"); alertLine("Couldn’t save that note. Try again."); }
+    };
+    note.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); note.blur(); } if (e.key === "Escape") { note.value = saved; note.blur(); } });
+    note.addEventListener("blur", saveNote);
+    const noteCell = el("td", { class: "posts" }); noteCell.append(note);
+    tr.append(acc, noteCell, el("td", { class: "lead" }, num(trialsAfter(p.posted_on))));
     const del = el("button", { class: "del", type: "button" }, "Delete");
     let armed = false;
     del.addEventListener("click", async () => {
