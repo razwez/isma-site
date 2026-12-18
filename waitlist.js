@@ -3,7 +3,7 @@
 // Launch day: set that store's `live` to true and its badge goes straight to
 // the store.
 const STORES = {
-  ios: { live: false, url: "https://apps.apple.com/app/id6822783362" },
+  ios: { live: true, url: "https://apps.apple.com/app/id6822783362" },
   android: { live: false, url: "https://play.google.com/store/apps/details?id=app.theisma.isma" }
 };
 

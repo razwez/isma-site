@@ -93,6 +93,8 @@ footer.dark a:hover { color: var(--accent); }
 
 /* store badges and the waitlist popup they open before launch */
 .stores { flex-wrap: wrap; }
+.store-col { display: flex; flex-direction: column; align-items: center; }
+.store-col .soon { margin-top: 6px; }
 .store-badge { display: block; transition: transform .15s; }
 .store-badge:hover { transform: translateY(-2px); }
 .store-badge img { height: 52px; width: auto; }
