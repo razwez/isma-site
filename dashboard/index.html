@@ -62,6 +62,9 @@
   .note-edit { width: 100%; min-width: 160px; height: 36px; padding: 0 8px; font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 1px dashed var(--line); border-radius: 8px; }
   .note-edit:focus { border-style: solid; border-color: var(--accent-edge); outline: none; background: var(--surface); }
   .note-edit.failed { border-color: var(--bad); }
+  .time-edit { height: 36px; padding: 0 6px; font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 1px dashed var(--line); border-radius: 8px; }
+  .time-edit:focus { border-style: solid; border-color: var(--accent-edge); outline: none; background: var(--surface); }
+  .time-edit.failed { border-color: var(--bad); }
   table.rules th, table.rules td { text-align: left; white-space: normal; vertical-align: top; }
   table.rules td { min-width: 200px; line-height: 1.45; }
   table.rules td:first-child { min-width: 0; font-weight: 800; white-space: nowrap; }
@@ -245,13 +248,14 @@
       <p class="sub">Log each post. “Trials after” counts new trials on the day it went out and the two days after.</p>
       <form class="add" id="postForm">
         <input type="date" id="pDate" required aria-label="Date posted">
+        <input type="time" id="pTime" aria-label="Time posted (UK, optional)" title="Time posted (UK, optional)">
         <input id="pAccount" list="accounts" placeholder="Account, e.g. brand_ig" required maxlength="60" aria-label="Account">
         <input id="pLink" type="url" placeholder="Link (optional)" maxlength="500" aria-label="Link">
         <input id="pNote" placeholder="Note (optional)" maxlength="200" aria-label="Note">
         <button class="primary" type="submit">Add post</button>
         <datalist id="accounts"></datalist>
       </form>
-      <div class="scroll"><table><thead><tr><th>Date</th><th style="text-align:left">Account</th><th style="text-align:left">Note</th><th>Trials after</th><th></th></tr></thead><tbody id="postRows"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>Date</th><th>Time (UK)</th><th style="text-align:left">Account</th><th style="text-align:left">Note</th><th>Trials after</th><th></th></tr></thead><tbody id="postRows"></tbody></table></div>
       <p class="muted" id="noPosts" hidden>No posts logged yet.</p>
     </div>
 
@@ -629,6 +633,20 @@ function renderPosts() {
     accounts.add(p.account);
     const tr = el("tr");
     tr.append(el("td", {}, fmtDay(p.posted_on)));
+    // The time it went out (UK time), set when logged or any time after; saves as soon as it's changed.
+    const time = el("input", { type: "time", class: "time-edit", "aria-label": "Time posted (UK)" });
+    time.value = p.posted_time ? p.posted_time.slice(0, 5) : "";
+    let savedTime = time.value;
+    time.addEventListener("change", async () => {
+      const value = time.value;
+      if (value === savedTime) return;
+      const before = savedTime; savedTime = value; time.classList.remove("failed");
+      let failed = false;
+      try { const { error } = await sb.rpc("dashboard_post_time", { p_id: p.id, p_posted_time: value || null }); failed = !!error; } catch (_) { failed = true; }
+      if (failed) { savedTime = before; time.value = before; time.classList.add("failed"); alertLine("Couldn’t save that time. Try again."); }
+      else p.posted_time = value || null;
+    });
+    const timeCell = el("td"); timeCell.append(time); tr.append(timeCell);
     const acc = el("td", { style: "text-align:left" });
     if (p.link && /^https:\/\//.test(p.link)) { const a = el("a", { href: p.link, target: "_blank", rel: "noopener" }, p.account); acc.append(a); } else acc.textContent = p.account;
     // The note can be written or changed any time: it saves on Enter or when the box loses focus.
@@ -661,9 +679,9 @@ function renderPosts() {
 
 $("postForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const { error } = await sb.rpc("dashboard_post_add", { p_posted_on: $("pDate").value, p_account: $("pAccount").value, p_link: $("pLink").value, p_note: $("pNote").value });
+  const { error } = await sb.rpc("dashboard_post_add", { p_posted_on: $("pDate").value, p_account: $("pAccount").value, p_link: $("pLink").value, p_note: $("pNote").value, p_posted_time: $("pTime").value || null });
   if (error) { alertLine("Couldn’t save that post."); return; }
-  $("pLink").value = ""; $("pNote").value = "";
+  $("pLink").value = ""; $("pNote").value = ""; $("pTime").value = "";
   load();
 });
 function alertLine(text) { $("tip").textContent = text; }
