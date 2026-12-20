@@ -53,6 +53,7 @@
   .dot.ok { background: var(--known); } .dot.bad { background: var(--bad); }
   .problems { margin: -6px 0 16px; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
   .problems li { margin: 2px 0; } .problems b { color: var(--ink); }
+  .problems li.alarm { color: var(--bad); font-weight: 700; } .problems li.alarm b { color: var(--bad); }
   .scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
   th { text-align: right; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; padding: 6px 8px; border-bottom: 2px solid var(--line); white-space: nowrap; }
@@ -548,6 +549,16 @@ function renderStatus() {
     box.append(pill);
     if (s && !s.ok) { const li = el("li"); li.append(el("b", {}, name + ": "), document.createTextNode(s.message || "failed")); problems.append(li); }
     if (s) latest = Math.max(latest, Date.parse(s.at));
+  }
+  // Trials RevenueCat counted vs trials saved in the database (public.trials, which the welcome and reminder
+  // emails read). Fewer saved means the phone's save failed and those learners get no emails (20 Dec 2026).
+  let rcTrials = 0, saved = 0;
+  for (const [day, sources] of Object.entries(state.days)) if (day >= LAUNCH && typeof sources.revenuecat?.new_trials === "number") rcTrials += sources.revenuecat.new_trials;
+  for (const r of state.heard) if (r.day >= LAUNCH) saved += r.trials || 0;
+  if (rcTrials > saved) {
+    const li = el("li", { class: "alarm" });
+    li.append(el("b", {}, "Trial emails: "), document.createTextNode(`RevenueCat has ${rcTrials} trial${rcTrials === 1 ? "" : "s"} since launch but only ${saved} ${saved === 1 ? "is" : "are"} saved for the emails. ${rcTrials - saved} learner${rcTrials - saved === 1 ? "" : "s"} won’t get the welcome or reminder.`));
+    problems.prepend(li);
   }
   $("updated").textContent = latest ? "Updated " + new Date(latest).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "Not collected yet";
 }
