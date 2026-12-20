@@ -69,6 +69,10 @@
   table.rules th, table.rules td { text-align: left; white-space: normal; vertical-align: top; }
   table.rules td { min-width: 200px; line-height: 1.45; }
   table.rules td:first-child { min-width: 0; font-weight: 800; white-space: nowrap; }
+  .tips h3 { font-size: 16px; margin: 20px 0 6px; text-wrap: balance; }
+  .tips h3 .muted { font-weight: 400; }
+  .tips ul { margin: 0; padding-left: 20px; line-height: 1.5; max-width: 70ch; }
+  .tips li { margin: 4px 0; }
   td.posts { text-align: left; white-space: normal; color: var(--muted); font-size: 14px; min-width: 160px; }
   .muted { color: var(--muted); }
   .chart { width: 100%; height: 220px; display: block; }
@@ -152,6 +156,7 @@
       <button type="button" role="tab" id="tabBtnNumbers" data-tab="numbers">Numbers</button>
       <button type="button" role="tab" id="tabBtnSchedule" data-tab="schedule">Posting schedule</button>
       <button type="button" role="tab" id="tabBtnRules" data-tab="rules">Posting rules</button>
+      <button type="button" role="tab" id="tabBtnTips" data-tab="tips">Posting tips</button>
     </nav>
 
     <div id="tabRules" role="tabpanel" hidden>
@@ -179,6 +184,36 @@
           <tr><td>Avoid</td><td>Business account (loses music), Facebook link, ads for now</td><td>Mentioning the brand account, posting links, liking dozens of posts in a row</td></tr>
         </tbody>
       </table></div>
+    </div>
+    </div>
+
+    <div id="tabTips" role="tabpanel" hidden>
+    <div class="card tips" style="margin-bottom:16px">
+      <h2>Posting tips</h2>
+      <p class="sub">The three that matter most, based on what Instagram’s head (Adam Mosseri) has confirmed and on our own numbers.</p>
+      <h3>1. Win the first 1–2 seconds <span class="muted">(watch time is the #1 signal)</span></h3>
+      <ul>
+        <li>Instagram’s three top signals are watch time, likes per reach and sends per reach, with watch time first. That includes whether people watch past the 3-second mark.</li>
+        <li><b>Our weak spot:</b> an average watch time of 3s, even on reel 11.</li>
+        <li><b>Do this:</b> make the hook text <b>readable in the first frame</b> (8 words or fewer), with something moving from second 0 and nothing slow before the payoff. After each post, check <b>Insights → Retention → Skip rate</b>: the share of views where people swiped away within the first 3 seconds. Aim to get it lower with every new reel.</li>
+      </ul>
+      <h3>2. Make reels people send to a friend <span class="muted">(the strongest signal for reaching new people)</span></h3>
+      <ul>
+        <li>When someone shares by DM, they’re vouching for it. Mosseri has said sends carry roughly three to five times more weight than likes when deciding whether to push content to non-followers.</li>
+        <li><b>Do this:</b> write hooks that make someone think “<b>this is literally my friend</b>”. That also aims us at the Western audience we want:
+          <ul>
+            <li>“Send this to your friend who’s dating an Egyptian”</li>
+            <li>“POV: you’re the cousin who never learned Arabic”</li>
+            <li>“When your Lebanese mother-in-law switches to Arabic 😭”</li>
+          </ul>
+        </li>
+      </ul>
+      <h3>3. Copy your winners, every day</h3>
+      <ul>
+        <li>Reels 11 and 01 (1,600 views each) beat the rest 5–10 times over with the <b>same style</b>: a book shot, then a quote-style “learn Arabic” hook. The others used different hooks and did far worse.</li>
+        <li><b>Do this:</b> post one reel a day, and <b>at least half should be new versions of the winning style</b>. Each time, change <b>only the hook</b> (swap in the shareable, Western angles from #2), so you can see which change worked.</li>
+      </ul>
+      <p class="sub">Everything else (sounds, hashtags, posting time, comment replies) makes a small difference next to these three.</p>
     </div>
     </div>
 
@@ -746,7 +781,7 @@ function renderFunnel() {
 }
 
 function openTab(name) {
-  const tabs = { numbers: "Numbers", schedule: "Schedule", rules: "Rules" };
+  const tabs = { numbers: "Numbers", schedule: "Schedule", rules: "Rules", tips: "Tips" };
   if (!tabs[name]) name = "numbers";
   for (const [key, id] of Object.entries(tabs)) {
     $("tab" + id).hidden = key !== name;
@@ -759,7 +794,7 @@ document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("cli
   history.replaceState(null, "", b.dataset.tab === "numbers" ? location.pathname : "#" + b.dataset.tab);
   openTab(b.dataset.tab);
 }));
-let firstTab = ["schedule", "rules"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "numbers";
+let firstTab = ["schedule", "rules", "tips"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "numbers";
 if (!location.hash) { try { firstTab = localStorage.getItem("dashboardTab") || "numbers"; } catch (_) { /* default */ } }
 openTab(firstTab);
 
