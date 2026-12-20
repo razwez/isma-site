@@ -304,23 +304,25 @@ const SOURCE_NAMES = { revenuecat: "RevenueCat", apple_sales: "Apple downloads",
 let state = { days: {}, posts: [], status: [], plan: {} };
 
 // ---------- the brand posting schedule (the user's plan of 14 Dec 2026) ----------
-// [day, short name, video, sound, sound search]. From Sat 26 Dec the page carries on by itself: each week's 7 videos,
-// filmed on a Sunday, go out one a day from the following Saturday.
+// [day, short name, video, sound, sound search]. From Mon 28 Dec the page carries on by itself: each week's 7 videos,
+// filmed on a Sunday, go out one a day (the first batch, filmed Sun 20 Dec, from Mon 28 Dec).
 const PLAN = [
   ["2026-12-14", "01", "Video 01 · child hook", "Umm Kulthum “Enta Omri”", "أم كلثوم انت عمري"],
   ["2026-12-15", "09", "Video 09 · kiss (re-cut version)", "Umm Kulthum “Enta Omri”", "أم كلثوم انت عمري"],
   ["2026-12-16", "11", "Video 11 · one month (re-cut if 09’s re-cut did better)", "Choose one", ""],
   ["2026-12-17", "07", "Video 07 · wish I started earlier", "Choose one", ""],
   ["2026-12-18", "10", "Video 10 · where to start", "Choose one", ""],
-  ["2026-12-19", "02", "Video 02 · mum", "Choose one", ""],
+  ["2026-12-19", "11", "Video 11 · one month", "Choose one", ""],
   ["2026-12-20", "05", "Video 05 · coffee", "Choose one", ""],
-  ["2026-12-21", "12", "Video 12", "Choose one", ""],
+  ["2026-12-21", "12", "Video 12 · Duolingo", "Choose one", ""],
   ["2026-12-22", "03", "Video 03 · Fusha", "Choose one", ""],
   ["2026-12-23", "06", "Video 06 · his family", "Choose one", ""],
   ["2026-12-24", "08", "Video 08 · better than last month", "Choose one", ""],
   ["2026-12-25", "04", "Video 04 · never shut up", "Choose one", ""],
+  ["2026-12-26", "02", "Video 02 · mum", "Choose one", ""],
+  ["2026-12-27", "13", "Video 13 · screen time", "Choose one", ""],
 ];
-const PLAN_START = "2026-12-14", BATCHES_FROM = "2026-12-26", FIRST_FILMING = "2026-12-20";
+const PLAN_START = "2026-12-14", BATCHES_FROM = "2026-12-28", FIRST_FILMING = "2026-12-20";
 const TICKS = [["brand_ig", "Brand Instagram"], ["brand_tt", "Brand TikTok"], ["lucy", "Lucy · 2 videos + routine"], ["sara", "Sara · 2 videos + routine"]];
 const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const dayDiff = (a, b) => Math.round((Date.parse(a + "T00:00:00Z") - Date.parse(b + "T00:00:00Z")) / DAY);
