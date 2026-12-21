@@ -73,41 +73,24 @@
   .tips h3 .muted { font-weight: 400; }
   .tips ul { margin: 0; padding-left: 20px; line-height: 1.5; max-width: 70ch; }
   .tips li { margin: 4px 0; }
-  .charts3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-  .achart { width: 100%; height: 240px; display: block; }
-  .achart text { fill: var(--muted); font-size: 11px; font-family: inherit; }
-  .achart text.lab { fill: var(--ink); font-size: 12px; font-weight: 700; }
-  .achart .grid-line { stroke: var(--line); }
-  .achart .hbar { fill: var(--accent); }
-  .achart .diag { stroke: var(--muted); stroke-dasharray: 4 4; }
-  .achart circle { cursor: pointer; stroke: var(--surface); stroke-width: 2; }
-  .achart .ig, .sw.ig { fill: var(--learning); background: var(--learning); }
-  .achart .tt, .sw.tt { fill: var(--known); background: var(--known); }
-  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .arules { margin: 0; padding-left: 20px; line-height: 1.5; }
-  .arules li { margin: 6px 0; }
-  .arules .why { color: var(--muted); font-size: 14px; }
-  table.social { font-size: 14px; }
-  table.social th { white-space: nowrap; }
-  table.social th:nth-child(-n+7), table.social td:nth-child(-n+7) { text-align: left; }
-  table.social td.hook { text-align: left; white-space: normal; min-width: 220px; }
-  table.social tr.hot td { background: var(--known-tint); }
-  table.social tr.cold td { background: var(--grey-tint); color: var(--muted); }
-  button.sort { height: 32px; padding: 0 10px; font-size: 14px; background: transparent; border: 1px solid var(--line); }
-  button.sort.on { background: var(--sand); border-color: var(--accent-edge); }
-  .key { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 13px; margin-left: 6px; color: var(--ink); }
-  .key.hot { background: var(--known-tint); } .key.cold { background: var(--grey-tint); color: var(--muted); }
-  .acsv textarea { width: 100%; font: 13px/1.4 ui-monospace, Menlo, monospace; border: 2px solid var(--line); border-radius: 12px; padding: 10px; background: var(--surface); color: var(--ink); resize: vertical; }
-  .arow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
-  .arow label, .aform label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
-  .arow label { flex-direction: row; align-items: center; gap: 8px; }
-  .filebtn input { font-size: 13px; height: auto; border: 0; padding: 0; }
-  .aform { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; align-items: end; }
-  .aform .wide { grid-column: 1 / -1; }
-  .aform label.check { flex-direction: row; align-items: center; min-height: 44px; gap: 8px; color: var(--ink); }
-  .aform input[type=checkbox] { width: 20px; height: 20px; }
+  .hchart { width: 100%; display: block; }
+  .hchart text { fill: var(--muted); font-size: 12px; font-family: inherit; }
+  .hchart text.lab { fill: var(--ink); font-weight: 700; }
+  .hchart .ig, .legend i.ig { fill: var(--learning); background: var(--learning); }
+  .hchart .tt, .legend i.tt { fill: var(--known); background: var(--known); }
+  table.postt td.hook { text-align: left; white-space: normal; min-width: 200px; font-size: 14px; }
+  table.postt td.l, table.postt th.l { text-align: left; }
+  table.postt td.credit { font-weight: 800; }
+  .row-btns { display: flex; gap: 6px; }
+  tr.edit-row td { background: var(--sand); }
+  .pedit { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; align-items: end; }
+  .pedit label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); text-align: left; }
+  .pedit .wide { grid-column: 1 / -1; }
+  .pedit-buttons { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
+  details.import { margin-top: 14px; }
+  details.import summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+  details.import textarea { width: 100%; font: 13px/1.4 ui-monospace, Menlo, monospace; border: 2px solid var(--line); border-radius: 12px; padding: 10px; background: var(--surface); color: var(--ink); resize: vertical; }
+  .import-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; font-size: 14px; }
   td.posts { text-align: left; white-space: normal; color: var(--muted); font-size: 14px; min-width: 160px; }
   .muted { color: var(--muted); }
   .chart { width: 100%; height: 220px; display: block; }
@@ -193,7 +176,6 @@
       <button type="button" role="tab" id="tabBtnSchedule" data-tab="schedule">Posting schedule</button>
       <button type="button" role="tab" id="tabBtnRules" data-tab="rules">Posting rules</button>
       <button type="button" role="tab" id="tabBtnTips" data-tab="tips">Posting tips</button>
-      <button type="button" role="tab" id="tabBtnAnalytics" data-tab="analytics">Analytics</button>
     </nav>
 
     <div id="tabRules" role="tabpanel" hidden>
@@ -221,95 +203,6 @@
           <tr><td>Avoid</td><td>Business account (loses music), Facebook link, ads for now</td><td>Mentioning the brand account, posting links, liking dozens of posts in a row</td></tr>
         </tbody>
       </table></div>
-    </div>
-    </div>
-
-    <div id="tabAnalytics" role="tabpanel" hidden>
-    <div class="card" style="margin-bottom:16px">
-      <h2>This week’s rules</h2>
-      <p class="sub">Worked out by the page from every post below, each time it loads.</p>
-      <ul class="arules" id="aRules"></ul>
-    </div>
-
-    <div class="grid charts3">
-      <div class="card">
-        <h2>Instagram: average views by hook type</h2>
-        <p class="sub">The number of posts behind each bar is beside it.</p>
-        <svg class="achart" id="aHook" role="img" aria-label="Instagram average views by hook type"></svg>
-      </div>
-      <div class="card">
-        <h2>TikTok: views by posting hour</h2>
-        <p class="sub">Each dot is a post, by UK hour. Hover or tap a dot for its top country.</p>
-        <svg class="achart" id="aHour" role="img" aria-label="TikTok views by posting hour"></svg>
-        <div class="tip" id="aHourTip"></div>
-      </div>
-      <div class="card">
-        <h2>Average watch time against length</h2>
-        <p class="sub">Both platforms. On the dashed line, people watched the whole video on average. Watched-full % shows on hover.</p>
-        <svg class="achart" id="aLen" role="img" aria-label="Average watch time against video length"></svg>
-        <div class="legend"><span><i class="sw ig"></i>Instagram</span><span><i class="sw tt"></i>TikTok</span></div>
-        <div class="tip" id="aLenTip"></div>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px">
-      <h2>Every post</h2>
-      <p class="sub">Tap Views, Saves, Follows or Watched full to sort. <span class="key hot">Over 1,500 views</span> <span class="key cold">Under 500</span></p>
-      <div class="scroll"><table class="social">
-        <thead><tr>
-          <th>Date</th><th>Time (UK)</th><th>Platform</th><th>Account</th><th>Video</th><th>Hook</th><th>Hook type</th><th>Emoji</th><th>Length</th>
-          <th><button type="button" class="sort" data-sort="views">Views</button></th>
-          <th><button type="button" class="sort" data-sort="saves">Saves</button></th>
-          <th><button type="button" class="sort" data-sort="new_follows">Follows</button></th>
-          <th><button type="button" class="sort" data-sort="watched_full_pct">Watched full</button></th>
-          <th>Avg watch</th><th>Top country</th><th></th>
-        </tr></thead>
-        <tbody id="aRows"></tbody>
-      </table></div>
-      <p class="error" id="aError"></p>
-    </div>
-
-    <div class="grid two">
-      <div class="card">
-        <h2>Paste CSV</h2>
-        <p class="sub">Same columns as the export (video_no, hook, platform, posted_uk, length_s, views…). Optional: account, hook_type, emoji. Missing tags are filled from the hook, then from other posts of the same video. Pasting a post again updates its numbers.</p>
-        <form id="aCsvForm" class="acsv">
-          <textarea id="aCsv" rows="6" placeholder="video_no,hook,platform,posted_uk,length_s,views,…" aria-label="CSV rows" required></textarea>
-          <div class="arow">
-            <label>Account for rows without one <select id="aCsvAccount"><option>Brand</option><option>Lucy</option><option>Sara</option></select></label>
-            <label class="filebtn">Or choose a file <input type="file" id="aCsvFile" accept=".csv,text/csv"></label>
-            <button class="primary" type="submit">Import</button>
-          </div>
-          <p class="tip" id="aCsvMsg"></p>
-        </form>
-      </div>
-      <div class="card">
-        <h2>Add one post</h2>
-        <p class="sub">The hook type fills itself in from the hook; change it if it’s wrong.</p>
-        <form id="aForm" class="aform">
-          <label>Account <select id="fAccount"><option>Brand</option><option>Lucy</option><option>Sara</option></select></label>
-          <label>Platform <select id="fPlatform"><option value="instagram">Instagram</option><option value="tiktok">TikTok</option></select></label>
-          <label>Video no. <input id="fVideo" required maxlength="10" inputmode="numeric"></label>
-          <label>Date (UK) <input type="date" id="fDate" required></label>
-          <label>Time (UK) <input type="time" id="fTime"></label>
-          <label>Length (s) <input id="fLength" inputmode="decimal"></label>
-          <label class="wide">Hook <input id="fHook" maxlength="300"></label>
-          <label>Hook type <select id="fType"></select></label>
-          <label class="check"><input type="checkbox" id="fEmoji"> Emoji</label>
-          <label>Views <input id="fViews" inputmode="numeric"></label>
-          <label>Saves <input id="fSaves" inputmode="numeric"></label>
-          <label>Follows <input id="fFollows" inputmode="numeric"></label>
-          <label>Watched full % <input id="fFull" inputmode="decimal"></label>
-          <label>Avg watch (s) <input id="fAvg" inputmode="decimal"></label>
-          <label>Likes <input id="fLikes" inputmode="numeric"></label>
-          <label>Shares <input id="fShares" inputmode="numeric"></label>
-          <label>Comments <input id="fComments" inputmode="numeric"></label>
-          <label class="wide">Top countries <input id="fCountries" placeholder="UK 40%; US 10%" maxlength="500"></label>
-          <label class="wide">Link or ID <input id="fRef" maxlength="500"></label>
-          <button class="primary wide" type="submit">Save post</button>
-          <p class="tip wide" id="aFormMsg"></p>
-        </form>
-      </div>
     </div>
     </div>
 
@@ -407,7 +300,7 @@
 
     <div class="card" style="margin-bottom:16px">
       <h2>Posts</h2>
-      <p class="sub">Log each post. “Trials after” counts new trials on the day it went out and the two days after.</p>
+      <p class="sub">Log each post, then tap Edit (or import a CSV below) to add its hook and numbers. “Trials after” and “Downloads after” count the day it went out and the two days after; when posts share a day, its count is split between them.</p>
       <form class="add" id="postForm">
         <input type="date" id="pDate" required aria-label="Date posted">
         <input type="time" id="pTime" aria-label="Time posted (UK, optional)" title="Time posted (UK, optional)">
@@ -417,15 +310,31 @@
         <button class="primary" type="submit">Add post</button>
         <datalist id="accounts"></datalist>
       </form>
-      <div class="scroll"><table><thead><tr><th>Date</th><th>Time (UK)</th><th style="text-align:left">Account</th><th style="text-align:left">Note</th><th>Trials after</th><th></th></tr></thead><tbody id="postRows"></tbody></table></div>
+      <div class="scroll"><table class="postt"><thead><tr><th>Date</th><th>Time (UK)</th><th class="l">Account</th><th>Trials after</th><th>Downloads after</th><th>Video</th><th class="l">Hook</th><th class="l">Hook type</th><th>Emoji</th><th>Length</th><th>Views</th><th>Saves</th><th>Follows</th><th>Watched full</th><th class="l">Note</th><th></th></tr></thead><tbody id="postRows"></tbody></table></div>
       <p class="muted" id="noPosts" hidden>No posts logged yet.</p>
+      <details class="import">
+        <summary>Import numbers from a CSV</summary>
+        <p class="sub">The export’s columns (video_no, hook, platform, posted_uk, length_s, views, saves, new_follows, watched_full_pct; hook_type and emoji optional). Each row fills the brand post on that platform logged nearest its date and time. Blank numbers keep what’s saved.</p>
+        <form id="statsForm">
+          <textarea id="statsCsv" rows="5" required aria-label="CSV rows" placeholder="video_no,hook,platform,posted_uk,length_s,views,…"></textarea>
+          <div class="import-row"><label>Or choose a file <input type="file" id="statsFile" accept=".csv,text/csv"></label><button class="primary" type="submit">Import</button></div>
+          <p class="tip" id="statsMsg"></p>
+        </form>
+      </details>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h2>Average views by hook type</h2>
+      <p class="sub">Brand posts. The number of posts behind each bar is beside it.</p>
+      <svg class="hchart" id="hookChart" role="img" aria-label="Average views by hook type, Instagram and TikTok"></svg>
+      <div class="legend"><span><i class="ig"></i>Instagram</span><span><i class="tt"></i>TikTok</span></div>
     </div>
 
     <div class="card" style="margin-bottom:16px">
       <h2>Day by day</h2>
-      <p class="sub">Last 14 days, newest first. Apple’s numbers arrive a day or two late.</p>
+      <p class="sub">Last 14 days, newest first. Apple’s numbers arrive a day or two late. Instagram link, App Store search and Other come from Apple’s analytics, which counts downloads a little differently from the Downloads column.</p>
       <div class="scroll"><table>
-        <thead><tr><th>Date</th><th>New trials</th><th>Active trials</th><th>Turned paid</th><th>Downloads</th><th>Page views</th><th>View → download</th><th style="text-align:left">Posts</th></tr></thead>
+        <thead><tr><th>Date</th><th>New trials</th><th>Active trials</th><th>Turned paid</th><th>Downloads</th><th>Instagram link</th><th>App Store search</th><th>Other</th><th>Page views</th><th>View → download</th><th style="text-align:left">Posts</th></tr></thead>
         <tbody id="dayRows"></tbody>
       </table></div>
     </div>
@@ -677,7 +586,6 @@ async function load() {
   state = { days, posts: data.posts, status: data.status, plan: data.plan || {}, heard: data.heard || [] };
   $("app").hidden = false; $("refresh").hidden = false;
   render();
-  loadSocial();
 }
 
 $("refresh").addEventListener("click", async () => {
@@ -698,7 +606,7 @@ const trialsAfter = (day) => { let s = 0, any = false; for (let n = 0; n <= 2; n
 // ---------- render ----------
 
 function render() {
-  renderStatus(); renderKpis(); renderHeard(); renderPlan(); renderCompare(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel();
+  renderStatus(); renderKpis(); renderHookChart(); renderHeard(); renderPlan(); renderCompare(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel();
 }
 
 function renderStatus() {
@@ -839,14 +747,28 @@ function renderPosts() {
     note.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); note.blur(); } if (e.key === "Escape") { note.value = saved; note.blur(); } });
     note.addEventListener("blur", saveNote);
     const noteCell = el("td", { class: "posts" }); noteCell.append(note);
-    tr.append(acc, noteCell, el("td", { class: "lead" }, num(trialsAfter(p.posted_on))));
+    const today = daysAgo(0);
+    const hookCell = el("td", { class: "hook" }, p.hook || "–");
+    tr.append(acc,
+      el("td", { class: "credit" }, num1(creditAfter(p, state.posts, (d) => get(d, "revenuecat", "new_trials"), today))),
+      el("td", { class: "credit" }, num1(creditAfter(p, state.posts, downloadsOn, today))),
+      el("td", {}, p.video_no || "–"), hookCell, el("td", { class: "l" }, HOOK_TYPES[p.hook_type] || "–"),
+      el("td", {}, p.emoji === true ? "Yes" : p.emoji === false ? "No" : "–"), el("td", {}, p.length_s != null ? p.length_s + "s" : "–"),
+      el("td", {}, num(p.views)), el("td", {}, num(p.saves)), el("td", {}, num(p.new_follows)),
+      el("td", {}, p.watched_full_pct != null ? p.watched_full_pct + "%" : "–"),
+      noteCell);
+    const edit = el("button", { type: "button" }, "Edit");
+    edit.addEventListener("click", () => {
+      const open = tr.nextElementSibling?.classList.contains("edit-row");
+      if (open) tr.nextElementSibling.remove(); else tr.after(postEditRow(p, 16));
+    });
     const del = el("button", { class: "del", type: "button" }, "Delete");
     let armed = false;
     del.addEventListener("click", async () => {
       if (!armed) { armed = true; del.textContent = "Sure?"; setTimeout(() => { armed = false; del.textContent = "Delete"; }, 3000); return; }
       await sb.rpc("dashboard_post_delete", { p_id: p.id }); load();
     });
-    const td = el("td"); td.append(del); tr.append(td);
+    const td = el("td"); const btns = el("div", { class: "row-btns" }); btns.append(edit, del); td.append(btns); tr.append(td);
     body.append(tr);
   }
   const list = $("accounts"); list.replaceChildren(...[...accounts].map((a) => el("option", { value: a })));
@@ -873,12 +795,26 @@ function renderDays() {
       el("td", {}, num(get(d, "revenuecat", "active_trials"))),
       el("td", {}, num(get(d, "revenuecat", "trials_converted"))),
       el("td", {}, num(get(d, "apple_sales", "downloads") ?? adl)),
+      ...downloadSplit(d).map((v) => el("td", {}, num(v))),
       el("td", {}, num(views)),
       el("td", {}, views ? pct(adl || 0, views) : "–"),
       el("td", { class: "posts" }, postsOn(d).map((p) => p.account).join(", ")),
     );
     body.append(tr);
   }
+}
+
+// Apple's analytics downloads for a day, as [Instagram link, App Store search, other]. The Instagram link is any
+// tracking-link campaign naming Instagram (the bio link is brand_ig); "Other apps", websites and the rest are other.
+function downloadSplit(d) {
+  const total = get(d, "apple_analytics", "downloads");
+  if (typeof total !== "number") return [undefined, undefined, undefined];
+  let ig = 0, search = 0;
+  for (const [k, v] of Object.entries(get(d, "apple_analytics", "links") || {})) {
+    if (k === "(App Store search)") search += v;
+    else if (!k.startsWith("(") && /(^|[^a-z])ig([^a-z]|$)|insta/i.test(k)) ig += v;
+  }
+  return [ig, search, Math.max(0, total - ig - search)];
 }
 
 function renderLinks() {
@@ -907,13 +843,9 @@ function renderFunnel() {
   });
 }
 
-// ---------- analytics: social posts (Analytics tab) ----------
-// social-parse start (pure: also run by the import check)
+// ---------- post numbers: hook tags, views, saves, follows (Posts table) ----------
+// post-stats start (pure: also run by the import check)
 const HOOK_TYPES = { question: "Question", duolingo: "Duolingo mock", realisation: "Realisation", wish: "Wish", other: "Other" };
-const SOCIAL_INT = ["views", "viewers", "likes", "comments", "shares", "saves", "accounts_engaged", "profile_taps", "new_follows"];
-const SOCIAL_NUM = ["length_s", "avg_watch_s", "watched_full_pct", "non_follower_pct", "female_pct", "age_18_24_pct", "age_25_34_pct"];
-const SOCIAL_TEXT = ["hook", "top_countries", "search_queries", "post_ref"];
-const SOCIAL_ALIASES = { profile_activity_or_bio_taps: "profile_taps", post_url_or_id: "post_ref", follows: "new_follows", type: "hook_type", video: "video_no" };
 
 function guessHookType(hook) {
   const h = String(hook || "").trim().toLowerCase();
@@ -942,302 +874,167 @@ function parseCsv(text) {
 
 const toNum = (v, int) => { const s = String(v ?? "").replace(/[%,\s]/g, ""); if (!s) return null; const n = Number(s); return Number.isFinite(n) ? (int ? Math.round(n) : n) : null; };
 const blank = (v) => { const s = String(v ?? "").trim(); return s ? s : null; };
+const padVideo = (v) => { const s = String(v ?? "").trim(); return /^\d$/.test(s) ? "0" + s : s; };
+const minutesOf = (day, time) => Date.parse(day + "T00:00:00Z") / 60000 + (time ? Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)) : 12 * 60);
 
-// One post from raw strings (a CSV row or the form) → the row saved, or an error. `existing` is what's saved already,
-// used for tags a row leaves out: the hook says the type; otherwise another post of the same video does.
-function finishSocialRow(raw, defaults, existing) {
-  const platform = { instagram: "instagram", ig: "instagram", tiktok: "tiktok", tt: "tiktok" }[String(raw.platform || "").trim().toLowerCase()];
-  if (!platform) return { error: "platform must be instagram or tiktok" };
-  let video = String(raw.video_no || "").trim();
-  if (!video) return { error: "no video number" };
-  if (/^\d$/.test(video)) video = "0" + video;
-  let posted_on = blank(raw.posted_on), posted_time = blank(raw.posted_time), time_approx = false;
-  const when = String(raw.posted_uk || "").match(/^(\d{4}-\d{2}-\d{2})(?:[ T]+(~)?\s*(\d{1,2}):(\d{2}))?/);
-  if (when) { posted_on = when[1]; if (when[3]) { posted_time = when[3].padStart(2, "0") + ":" + when[4]; time_approx = !!when[2]; } }
-  if (posted_time) { const t = posted_time.match(/^~?\s*(\d{1,2}):(\d{2})/); if (t) { time_approx = time_approx || posted_time.startsWith("~"); posted_time = t[1].padStart(2, "0") + ":" + t[2]; } else posted_time = null; }
-  if (!posted_on || !/^\d{4}-\d{2}-\d{2}$/.test(posted_on)) return { error: "no date (YYYY-MM-DD)" };
-  const accountRaw = String(raw.account || defaults.account || "Brand").trim().toLowerCase();
-  const account = { brand: "Brand", lucy: "Lucy", sara: "Sara" }[accountRaw];
-  if (!account) return { error: "account must be Brand, Lucy or Sara" };
-  const sameVideo = existing.find((p) => p.video_no === video && p.account === account) || existing.find((p) => p.video_no === video);
-  const row = { account, platform, video_no: video, posted_on, posted_time, time_approx };
-  for (const k of SOCIAL_TEXT) row[k] = blank(raw[k]);
-  for (const k of SOCIAL_INT) row[k] = toNum(raw[k], true);
-  for (const k of SOCIAL_NUM) row[k] = toNum(raw[k], false);
-  if (!row.hook && sameVideo) row.hook = sameVideo.hook;
-  if (row.length_s === null && sameVideo) row.length_s = sameVideo.length_s;
-  const typeRaw = String(raw.hook_type || "").trim().toLowerCase();
-  const typeGiven = Object.keys(HOOK_TYPES).find((k) => k === typeRaw || HOOK_TYPES[k].toLowerCase() === typeRaw || (k === "duolingo" && typeRaw.startsWith("duolingo")));
-  const guessed = guessHookType(row.hook);
-  row.hook_type = typeGiven || (guessed && guessed !== "other" ? guessed : sameVideo?.hook_type) || guessed || "other";
-  const e = String(raw.emoji ?? "").trim().toLowerCase();
-  row.emoji = e ? ["yes", "y", "true", "1"].includes(e) : (sameVideo ? !!sameVideo.emoji : false);
-  const cap = String(raw.captured_at || "").match(/^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})/);
-  row.captured_at = cap ? `${cap[1]}T${cap[2].padStart(2, "0")}:${cap[3]}:00` : null;
-  return { row };
-}
-
-// CSV text → rows ready to save, the later of two rows for the same post winning, plus one line per row left out.
-function socialRowsFromCsv(text, defaults, existing) {
+// A CSV export → one change per logged post. Each row is matched to a post on the same account (instagram →
+// brand_ig, tiktok → brand_tt, unless the CSV has an account column) at the nearest time within 3 hours, or on the
+// same day when the post has no time. Blank numbers leave what's saved. Missing tags come from the hook, then from
+// another post of the same video. A post with no time takes the CSV's.
+function statsFromCsv(text, posts) {
   const table = parseCsv(text);
-  if (table.length < 2) return { rows: [], problems: ["Paste the header line and at least one row."] };
-  const head = table[0].map((h) => { const k = h.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""); return SOCIAL_ALIASES[k] || k; });
-  const byKey = new Map(), problems = [];
-  table.slice(1).forEach((cells, i) => {
-    const raw = Object.fromEntries(head.map((h, j) => [h, cells[j]]));
-    const { row, error } = finishSocialRow(raw, defaults, existing);
-    if (error) { problems.push(`Row ${i + 2}: ${error}`); return; }
-    byKey.set([row.account, row.platform, row.video_no, row.posted_on].join("|"), row);
-  });
-  return { rows: [...byKey.values()], problems };
-}
-
-function countryShares(s) {
-  return String(s || "").split(";").map((p) => p.trim().match(/^(.*?)\s*([\d.]+)\s*%$/)).filter(Boolean).map((m) => ({ name: m[1].trim(), pct: Number(m[2]) }));
-}
-const WESTERN = /^(uk|united kingdom|great britain|britain|england|scotland|wales|us|usa|united states|america|canada)$/i;
-
-// The three weekly rules, from the saved posts.
-function socialRules(posts) {
-  const groups = new Map();
-  for (const p of posts) {
-    if (typeof p.views !== "number") continue;
-    const k = p.platform + "|" + p.hook_type;
-    const g = groups.get(k) || { platform: p.platform, type: p.hook_type, views: [] };
-    g.views.push(p.views); groups.set(k, g);
+  if (table.length < 2) return { changes: [], problems: ["Paste the header line and at least one row."] };
+  const alias = { follows: "new_follows", type: "hook_type", video: "video_no" };
+  const head = table[0].map((h) => { const k = h.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""); return alias[k] || k; });
+  const used = new Set(), changes = [], problems = [];
+  const rows = table.slice(1).map((cells, i) => ({ line: i + 2, raw: Object.fromEntries(head.map((h, j) => [h, cells[j]])) }));
+  for (const { line, raw } of rows) {
+    const platform = String(raw.platform || "").trim().toLowerCase();
+    const account = blank(raw.account)?.toLowerCase() || { instagram: "brand_ig", ig: "brand_ig", tiktok: "brand_tt", tt: "brand_tt" }[platform];
+    const when = String(raw.posted_uk || raw.posted_on || "").match(/^(\d{4}-\d{2}-\d{2})(?:[ T]+~?\s*(\d{1,2}):(\d{2}))?/);
+    if (!account || !when) { problems.push(`Row ${line}: needs a platform and a date`); continue; }
+    const day = when[1], time = when[2] ? when[2].padStart(2, "0") + ":" + when[3] : null;
+    const at = minutesOf(day, time);
+    let best = null, bestGap = Infinity;
+    for (const p of posts) {
+      if (p.account !== account || used.has(p.id)) continue;
+      const gap = p.posted_time ? Math.abs(minutesOf(p.posted_on, p.posted_time) - at) : p.posted_on === day ? 0 : Infinity;
+      if ((p.posted_time ? gap <= 180 : gap === 0) && gap < bestGap) { best = p; bestGap = gap; }
+    }
+    if (!best) { problems.push(`Row ${line}: no ${account} post logged near ${day}${time ? " " + time : ""}`); continue; }
+    used.add(best.id);
+    const c = { id: best.id };
+    const video = padVideo(raw.video_no); if (video) c.video_no = video;
+    const hook = blank(raw.hook); if (hook) c.hook = hook;
+    const given = String(raw.hook_type || "").trim().toLowerCase();
+    const typeGiven = Object.keys(HOOK_TYPES).find((k) => k === given || HOOK_TYPES[k].toLowerCase() === given || (k === "duolingo" && given.startsWith("duolingo")));
+    const guessed = guessHookType(hook || best.hook);
+    const sameVideo = posts.find((p) => p.id !== best.id && p.video_no && p.video_no === (video || best.video_no) && p.hook_type);
+    c.hook_type = typeGiven || (guessed && guessed !== "other" ? guessed : sameVideo?.hook_type) || guessed || best.hook_type || "other";
+    const e = String(raw.emoji ?? "").trim().toLowerCase();
+    c.emoji = e ? ["yes", "y", "true", "1"].includes(e) : best.emoji ?? false;
+    for (const [k, int] of [["length_s", false], ["views", true], ["saves", true], ["new_follows", true], ["watched_full_pct", false]]) { const v = toNum(raw[k], int); if (v !== null) c[k] = v; }
+    if (!best.posted_time && time) c.posted_time = time;
+    changes.push(c);
   }
-  const avg = (a) => a.reduce((s, v) => s + v, 0) / a.length;
-  const typed = [...groups.values()].map((g) => ({ ...g, tries: g.views.length, avg: avg(g.views) }));
-  const drop = typed.filter((g) => g.tries >= 3 && g.avg < 500);
-  const watch = typed.filter((g) => g.tries < 3 && g.avg < 500).sort((a, b) => b.tries - a.tries || a.avg - b.avg);
-  const remake = posts.filter((p) => (p.views ?? 0) > 1500).sort((a, b) => b.views - a.views);
-  const hours = new Map();
-  for (const p of posts) {
-    if (!p.posted_time || typeof p.views !== "number" || !p.views) continue;
-    const shares = countryShares(p.top_countries); if (!shares.length) continue;
-    const west = shares.filter((c) => WESTERN.test(c.name)).reduce((s, c) => s + c.pct, 0);
-    const h = Number(p.posted_time.slice(0, 2));
-    const e = hours.get(h) || { hour: h, weighted: 0, views: 0, posts: 0 };
-    e.weighted += west * p.views; e.views += p.views; e.posts += 1; hours.set(h, e);
-  }
-  const hourList = [...hours.values()].map((e) => ({ ...e, share: e.weighted / e.views })).sort((a, b) => b.share - a.share);
-  return { drop, watch, remake, hours: hourList };
+  return { changes, problems };
 }
-// social-parse end
 
-const hh = (h) => String(h).padStart(2, "0") + ":00";
-const platName = (p) => (p === "instagram" ? "Instagram" : "TikTok");
-const short = (s, n = 48) => (!s ? "" : s.length > n ? s.slice(0, n - 1) + "…" : s);
-let aSort = { key: null, dir: -1 };
+// "Trials after" / "Downloads after": the day a post went out and the two days after. When several posts' windows
+// cover the same day, that day's count is shared equally between them.
+function creditAfter(post, posts, valueOn, today) {
+  let s = 0, any = false;
+  for (let n = 0; n <= 2; n++) {
+    const d = addDays(post.posted_on, n);
+    if (d > today) break;
+    const v = valueOn(d);
+    if (typeof v !== "number") continue;
+    const sharing = posts.filter((p) => p.posted_on <= d && p.posted_on >= addDays(d, -2)).length || 1;
+    s += v / sharing; any = true;
+  }
+  return any ? s : undefined;
+}
+// post-stats end
 
-async function loadSocial() {
-  $("aError").textContent = "";
+const num1 = (v) => (v === undefined || v === null || Number.isNaN(v) ? "–" : (Math.round(v * 10) / 10).toLocaleString("en-GB"));
+const downloadsOn = (d) => get(d, "apple_sales", "downloads") ?? get(d, "apple_analytics", "downloads");
+
+async function savePostStats(changes, msgEl) {
   try {
-    const { data, error } = await sb.rpc("dashboard_social_read");
+    const { error } = await sb.rpc("dashboard_post_stats", { p_rows: changes });
     if (error) throw error;
-    state.social = data || [];
-  } catch (_) { state.social = state.social || []; $("aError").textContent = "Couldn’t load the posts’ numbers. Try Refresh."; }
-  if (!$("tabAnalytics").hidden) renderAnalytics(); else renderSocialTable();
+    return true;
+  } catch (e) { msgEl.textContent = "Couldn’t save: " + (e?.message || "network error") + ". Nothing was changed."; return false; }
 }
 
-function renderAnalytics() {
-  if (!state.social) return;
-  renderSocialRules(); renderHookChart(); renderHourChart(); renderLengthChart(); renderSocialTable();
+// The edit row under a post: every tag and number, saved together.
+function postEditRow(p, colspan) {
+  const tr = el("tr", { class: "edit-row" }), td = el("td", { colspan: String(colspan) });
+  const form = el("form", { class: "pedit" });
+  const field = (label, input) => { const l = el("label", {}, label); l.append(input); form.append(l); return input; };
+  const input = (v, attrs = {}) => { const i = el("input", attrs); i.value = v ?? ""; return i; };
+  const video = field("Video no.", input(p.video_no, { maxlength: "10", inputmode: "numeric" }));
+  const hook = field("Hook", input(p.hook, { maxlength: "300" })); hook.parentElement.classList.add("wide");
+  const type = el("select"); type.append(el("option", { value: "" }, "–"), ...Object.entries(HOOK_TYPES).map(([k, v]) => el("option", { value: k }, v))); type.value = p.hook_type || "";
+  field("Hook type", type);
+  const emoji = el("select"); emoji.append(el("option", { value: "" }, "–"), el("option", { value: "true" }, "Yes"), el("option", { value: "false" }, "No")); emoji.value = p.emoji === null || p.emoji === undefined ? "" : String(p.emoji);
+  field("Emoji", emoji);
+  const length = field("Length (s)", input(p.length_s, { inputmode: "decimal" }));
+  const views = field("Views", input(p.views, { inputmode: "numeric" }));
+  const saves = field("Saves", input(p.saves, { inputmode: "numeric" }));
+  const follows = field("Follows", input(p.new_follows, { inputmode: "numeric" }));
+  const full = field("Watched full %", input(p.watched_full_pct, { inputmode: "decimal" }));
+  hook.addEventListener("input", () => { if (!type.dataset.touched) { const g = guessHookType(hook.value); if (g) type.value = g; } });
+  type.addEventListener("change", () => { type.dataset.touched = "1"; });
+  const buttons = el("div", { class: "pedit-buttons" });
+  const save = el("button", { class: "primary", type: "submit" }, "Save"), cancel = el("button", { type: "button" }, "Cancel");
+  const msg = el("span", { class: "error" });
+  buttons.append(save, cancel, msg); form.append(buttons);
+  cancel.addEventListener("click", () => tr.remove());
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); msg.textContent = "";
+    const change = {
+      id: p.id, video_no: padVideo(video.value) || null, hook: hook.value.trim() || null, hook_type: type.value || null,
+      emoji: emoji.value === "" ? null : emoji.value === "true", length_s: toNum(length.value), views: toNum(views.value, true),
+      saves: toNum(saves.value, true), new_follows: toNum(follows.value, true), watched_full_pct: toNum(full.value),
+    };
+    if (change.watched_full_pct !== null && (change.watched_full_pct < 0 || change.watched_full_pct > 100)) { msg.textContent = "Watched full % must be 0 to 100."; return; }
+    save.disabled = true;
+    if (await savePostStats([change], msg)) load(); else save.disabled = false;
+  });
+  td.append(form); tr.append(td);
+  return tr;
 }
 
-function renderSocialRules() {
-  const posts = state.social, box = $("aRules"); box.replaceChildren();
-  if (!posts.length) { box.append(el("li", { class: "why" }, "Add posts below and the rules appear here.")); return; }
-  const r = socialRules(posts);
-  const li = (title, text, why) => { const l = el("li"); l.append(el("b", {}, title + " "), document.createTextNode(text)); if (why) { l.append(el("br"), el("span", { class: "why" }, why)); } box.append(l); };
-  li("Drop:", r.drop.length ? r.drop.map((g) => `${HOOK_TYPES[g.type]} hooks on ${platName(g.platform)} (${g.tries} tries, average ${num(g.avg)} views)`).join("; ") + "." : "nothing yet. No hook type is under 500 views after 3 tries.",
-    r.watch.length ? "Close: " + r.watch.slice(0, 4).map((g) => `${HOOK_TYPES[g.type]} on ${platName(g.platform)}, ${g.tries} of 3 tries, average ${num(g.avg)}`).join("; ") + "." : "");
-  const seen = new Set(), remake = r.remake.filter((p) => !seen.has(p.video_no) && seen.add(p.video_no));
-  li("Remake:", remake.length ? remake.map((p) => `Video ${p.video_no} “${short(p.hook, 60)}”`).join("; ") + "." : "nothing is over 1,500 views yet.",
-    remake.length ? r.remake.map((p) => `${p.video_no} on ${platName(p.platform)}: ${num(p.views)}`).join(" · ") : "");
-  const best = r.hours[0];
-  li("Post at:", best ? `${hh(best.hour)}–${String(best.hour).padStart(2, "0")}:59 UK. ${Math.round(best.share)}% of views there came from the UK, US or Canada (${best.posts} post${best.posts === 1 ? "" : "s"}).` : "not enough country data yet.",
-    r.hours.length > 1 ? "Next best: " + r.hours.slice(1, 4).map((e) => `${hh(e.hour)} ${Math.round(e.share)}% (${e.posts})`).join(" · ") + ". Only each post’s top countries are listed, so the real shares are a little higher." : "");
-}
+$("statsFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) $("statsCsv").value = await f.text(); });
+$("statsForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = $("statsMsg");
+  const { changes, problems } = statsFromCsv($("statsCsv").value, state.posts);
+  if (!changes.length) { msg.textContent = problems.join(" · ") || "No rows found."; return; }
+  msg.textContent = "Saving…";
+  if (!(await savePostStats(changes, msg))) return;
+  msg.textContent = `Filled ${changes.length} post${changes.length === 1 ? "" : "s"}.` + (problems.length ? ` Not matched: ${problems.join(" · ")}` : "");
+  $("statsCsv").value = ""; $("statsFile").value = "";
+  load();
+});
 
 const NS = "http://www.w3.org/2000/svg";
 function svgEl(tag, attrs = {}, text) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; }
-function niceMax(v) { if (v <= 0) return 4; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; }
-function chartFrame(svg) { svg.replaceChildren(); const W = svg.clientWidth || 340, H = 240; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); return { W, H }; }
-function emptyChart(svg, text) { const { W, H } = chartFrame(svg); svg.append(svgEl("text", { x: W / 2, y: H / 2, "text-anchor": "middle" }, text)); }
 
+// Average views by hook type, Instagram and TikTok side by side.
 function renderHookChart() {
-  const svg = $("aHook");
-  const ig = state.social.filter((p) => p.platform === "instagram" && typeof p.views === "number");
-  if (!ig.length) return emptyChart(svg, "No Instagram posts yet");
-  const by = {}; for (const p of ig) (by[p.hook_type] ??= []).push(p.views);
-  const rows = Object.entries(by).map(([t, v]) => ({ t, n: v.length, avg: v.reduce((s, x) => s + x, 0) / v.length })).sort((a, b) => b.avg - a.avg);
-  const { W, H } = chartFrame(svg);
-  const padL = 104, padR = 92, rowH = Math.min(40, (H - 10) / rows.length), max = Math.max(...rows.map((r) => r.avg));
-  rows.forEach((r, i) => {
-    const y = 6 + i * rowH, w = Math.max(2, ((W - padL - padR) * r.avg) / max);
-    svg.append(svgEl("text", { x: padL - 8, y: y + rowH / 2 + 4, "text-anchor": "end", class: "lab" }, HOOK_TYPES[r.t]));
-    const bar = svgEl("rect", { x: padL, y: y + rowH * 0.18, width: w, height: rowH * 0.64, rx: 4, class: "hbar" });
-    bar.append(svgEl("title", {}, `${HOOK_TYPES[r.t]}: ${num(r.avg)} average views from ${r.n} post${r.n === 1 ? "" : "s"}`));
-    svg.append(bar, svgEl("text", { x: padL + w + 6, y: y + rowH / 2 + 4 }, `${num(r.avg)} · ${r.n} post${r.n === 1 ? "" : "s"}`));
-  });
-}
-
-function dotTip(tipId, text) { return () => { $(tipId).textContent = text; }; }
-function axes(svg, W, H, pad, xMax, yMax, xTicks, xFmt) {
-  const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
-  const x = (v) => pad.l + (v / xMax) * plotW, y = (v) => pad.t + plotH - (v / yMax) * plotH;
-  for (let i = 0; i <= 4; i++) {
-    const v = (yMax / 4) * i;
-    svg.append(svgEl("line", { x1: pad.l, x2: W - pad.r, y1: y(v), y2: y(v), class: "grid-line" }), svgEl("text", { x: pad.l - 6, y: y(v) + 4, "text-anchor": "end" }, num(v)));
+  const svg = $("hookChart"); svg.replaceChildren();
+  const platforms = [["brand_ig", "Instagram", "ig"], ["brand_tt", "TikTok", "tt"]];
+  const groups = {};
+  for (const p of state.posts) {
+    const plat = platforms.find(([a]) => a === p.account);
+    if (!plat || !p.hook_type || typeof p.views !== "number") continue;
+    ((groups[p.hook_type] ??= {})[plat[2]] ??= []).push(p.views);
   }
-  for (const v of xTicks) svg.append(svgEl("text", { x: x(v), y: H - pad.b + 16, "text-anchor": "middle" }, xFmt(v)));
-  return { x, y };
-}
-
-function renderHourChart() {
-  const svg = $("aHour");
-  const tt = state.social.filter((p) => p.platform === "tiktok" && p.posted_time && typeof p.views === "number");
-  if (!tt.length) return emptyChart(svg, "No TikTok posts with a time yet");
-  const { W, H } = chartFrame(svg);
-  const pad = { l: 44, r: 12, t: 10, b: 30 };
-  const { x, y } = axes(svg, W, H, pad, 24, niceMax(Math.max(...tt.map((p) => p.views))), [0, 3, 6, 9, 12, 15, 18, 21, 24], (v) => String(v % 24).padStart(2, "0"));
-  for (const p of tt) {
-    const [h, m] = p.posted_time.split(":").map(Number), top = countryShares(p.top_countries)[0];
-    const text = `Video ${p.video_no} at ${p.posted_time.slice(0, 5)} UK (${fmtDay(p.posted_on)}): ${num(p.views)} views · top country: ${top ? `${top.name} ${top.pct}%` : "not recorded"} · “${short(p.hook, 60)}”`;
-    const c = svgEl("circle", { cx: x(h + m / 60), cy: y(p.views), r: 7, class: "tt", tabindex: "0" });
-    c.append(svgEl("title", {}, text));
-    c.addEventListener("mouseenter", dotTip("aHourTip", text)); c.addEventListener("click", dotTip("aHourTip", text)); c.addEventListener("focus", dotTip("aHourTip", text));
-    svg.append(c);
-  }
-}
-
-function renderLengthChart() {
-  const svg = $("aLen");
-  const ps = state.social.filter((p) => typeof p.avg_watch_s === "number" && typeof p.length_s === "number");
-  if (!ps.length) return emptyChart(svg, "No posts with an average watch time yet");
-  const { W, H } = chartFrame(svg);
-  const pad = { l: 44, r: 12, t: 24, b: 30 };
-  const top = Math.ceil(Math.max(...ps.map((p) => Math.max(p.length_s, p.avg_watch_s))) + 1);
-  const ticks = []; for (let v = 0; v <= top; v += top > 12 ? 4 : 2) ticks.push(v);
-  const { x, y } = axes(svg, W, H, pad, top, top, ticks, (v) => v + "s");
-  svg.append(svgEl("line", { x1: x(0), y1: y(0), x2: x(top), y2: y(top), class: "diag" }));
-  svg.append(svgEl("text", { x: W - pad.r, y: H - 2, "text-anchor": "end" }, "length →"), svgEl("text", { x: 2, y: 10 }, "avg watch"));
-  for (const p of ps) {
-    const text = `Video ${p.video_no} on ${platName(p.platform)}: ${p.length_s}s long, watched ${p.avg_watch_s}s on average` + (typeof p.watched_full_pct === "number" ? `, ${p.watched_full_pct}% watched it all` : "") + ` · ${num(p.views)} views`;
-    const c = svgEl("circle", { cx: x(p.length_s), cy: y(p.avg_watch_s), r: 7, class: p.platform === "instagram" ? "ig" : "tt", tabindex: "0" });
-    c.append(svgEl("title", {}, text));
-    c.addEventListener("mouseenter", dotTip("aLenTip", text)); c.addEventListener("click", dotTip("aLenTip", text)); c.addEventListener("focus", dotTip("aLenTip", text));
-    svg.append(c);
-  }
-}
-
-function renderSocialTable() {
-  const body = $("aRows"); body.replaceChildren();
-  const posts = [...(state.social || [])];
-  if (aSort.key) posts.sort((a, b) => {
-    const va = a[aSort.key], vb = b[aSort.key];
-    if (typeof va !== "number") return typeof vb !== "number" ? 0 : 1;
-    if (typeof vb !== "number") return -1;
-    return (va - vb) * aSort.dir;
-  });
-  document.querySelectorAll("button.sort").forEach((b) => {
-    const on = b.dataset.sort === aSort.key;
-    b.classList.toggle("on", on);
-    b.textContent = b.textContent.replace(/ [↓↑]$/, "") + (on ? (aSort.dir < 0 ? " ↓" : " ↑") : "");
-  });
-  if (!posts.length) { const tr = el("tr"); tr.append(el("td", { class: "muted", colspan: "16" }, "No posts yet")); body.append(tr); return; }
-  for (const p of posts) {
-    const tr = el("tr", { class: p.views > 1500 ? "hot" : typeof p.views === "number" && p.views < 500 ? "cold" : "" });
-    const top = countryShares(p.top_countries)[0];
-    const cells = [
-      fmtDay(p.posted_on), p.posted_time ? (p.time_approx ? "~" : "") + p.posted_time.slice(0, 5) : "–", platName(p.platform), p.account, p.video_no, null,
-      HOOK_TYPES[p.hook_type] || p.hook_type, p.emoji ? "Yes" : "No", p.length_s != null ? p.length_s + "s" : "–",
-      num(p.views), num(p.saves), num(p.new_follows), typeof p.watched_full_pct === "number" ? p.watched_full_pct + "%" : "–",
-      typeof p.avg_watch_s === "number" ? p.avg_watch_s + "s" : "–", top ? `${top.name} ${top.pct}%` : "–",
-    ];
-    cells.forEach((c, i) => {
-      if (i === 5) {
-        const td = el("td", { class: "hook" });
-        if (p.post_ref && /^https?:\/\//.test(p.post_ref)) { const a = el("a", { href: p.post_ref, target: "_blank", rel: "noopener" }, p.hook || "(no hook)"); td.append(a); } else td.textContent = p.hook || "–";
-        tr.append(td);
-      } else tr.append(el("td", i < 5 ? { style: "text-align:left" } : {}, c));
+  const avg = (a) => (a && a.length ? a.reduce((s, v) => s + v, 0) / a.length : undefined);
+  const types = Object.keys(HOOK_TYPES).filter((t) => groups[t]);
+  const W = svg.clientWidth || 600;
+  if (!types.length) { svg.setAttribute("viewBox", `0 0 ${W} 60`); svg.style.height = "60px"; svg.append(svgEl("text", { x: W / 2, y: 34, "text-anchor": "middle" }, "Add views and hook types to the brand posts")); return; }
+  const rowH = 52, H = types.length * rowH + 8, padL = 110, padR = 110;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
+  const max = Math.max(...types.flatMap((t) => ["ig", "tt"].map((k) => avg(groups[t][k]) || 0)));
+  types.forEach((t, i) => {
+    const y0 = 4 + i * rowH;
+    svg.append(svgEl("text", { x: padL - 10, y: y0 + rowH / 2 + 2, "text-anchor": "end", class: "lab" }, HOOK_TYPES[t]));
+    ["ig", "tt"].forEach((k, j) => {
+      const vals = groups[t][k], a = avg(vals), y = y0 + 6 + j * 20;
+      if (a === undefined) { svg.append(svgEl("text", { x: padL, y: y + 12 }, `no ${k === "ig" ? "Instagram" : "TikTok"} post yet`)); return; }
+      const w = Math.max(2, ((W - padL - padR) * a) / (max || 1));
+      const bar = svgEl("rect", { x: padL, y, width: w, height: 16, rx: 4, class: k });
+      bar.append(svgEl("title", {}, `${HOOK_TYPES[t]} on ${k === "ig" ? "Instagram" : "TikTok"}: ${num(a)} average views from ${vals.length} post${vals.length === 1 ? "" : "s"}`));
+      svg.append(bar, svgEl("text", { x: padL + w + 6, y: y + 12 }, `${num(a)} · ${vals.length} post${vals.length === 1 ? "" : "s"}`));
     });
-    const del = el("button", { class: "del", type: "button" }, "Delete");
-    let armed = false;
-    del.addEventListener("click", async () => {
-      if (!armed) { armed = true; del.textContent = "Sure?"; setTimeout(() => { armed = false; del.textContent = "Delete"; }, 3000); return; }
-      try { const { error } = await sb.rpc("dashboard_social_delete", { p_id: p.id }); if (error) throw error; } catch (_) { $("aError").textContent = "Couldn’t delete that post. Try again."; return; }
-      loadSocial();
-    });
-    const td = el("td"); td.append(del); tr.append(td);
-    body.append(tr);
-  }
+  });
 }
-document.querySelectorAll("button.sort").forEach((b) => b.addEventListener("click", () => {
-  aSort = aSort.key === b.dataset.sort ? { key: b.dataset.sort, dir: -aSort.dir } : { key: b.dataset.sort, dir: -1 };
-  renderSocialTable();
-}));
-
-async function saveSocial(rows, msgId) {
-  try {
-    const { data, error } = await sb.rpc("dashboard_social_upsert", { p_rows: rows });
-    if (error) throw error;
-    await loadSocial();
-    return data;
-  } catch (e) { $(msgId).textContent = "Couldn’t save: " + (e?.message || "network error") + ". Nothing was changed."; return null; }
-}
-
-$("aCsvFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) $("aCsv").value = await f.text(); });
-$("aCsvForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msg = $("aCsvMsg");
-  const { rows, problems } = socialRowsFromCsv($("aCsv").value, { account: $("aCsvAccount").value }, state.social || []);
-  if (!rows.length) { msg.textContent = problems.join(" · ") || "No rows found."; return; }
-  msg.textContent = "Saving…";
-  const n = await saveSocial(rows, "aCsvMsg");
-  if (n === null) return;
-  msg.textContent = `Saved ${n} post${n === 1 ? "" : "s"}.` + (problems.length ? ` Left out: ${problems.join(" · ")}` : "");
-  $("aCsv").value = ""; $("aCsvFile").value = "";
-});
-
-$("fType").replaceChildren(...Object.entries(HOOK_TYPES).map(([k, v]) => el("option", { value: k }, v)));
-$("fType").value = "other";
-let typeTouched = false;
-$("fType").addEventListener("change", () => { typeTouched = true; });
-function autoType() {
-  if (typeTouched) return;
-  const g = guessHookType($("fHook").value);
-  const same = (state.social || []).find((p) => p.video_no === ($("fVideo").value.trim().replace(/^(\d)$/, "0$1")));
-  $("fType").value = (g && g !== "other" ? g : same?.hook_type) || g || "other";
-}
-$("fHook").addEventListener("input", autoType);
-$("fVideo").addEventListener("input", () => {
-  const same = (state.social || []).find((p) => p.video_no === $("fVideo").value.trim().replace(/^(\d)$/, "0$1"));
-  if (same) { if (!$("fHook").value) $("fHook").value = same.hook || ""; if (!$("fLength").value && same.length_s != null) $("fLength").value = same.length_s; $("fEmoji").checked = !!same.emoji; }
-  autoType();
-});
-$("fDate").value = daysAgo(0);
-$("aForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const raw = {
-    account: $("fAccount").value, platform: $("fPlatform").value, video_no: $("fVideo").value, posted_on: $("fDate").value, posted_time: $("fTime").value,
-    length_s: $("fLength").value, hook: $("fHook").value, hook_type: $("fType").value, emoji: $("fEmoji").checked ? "yes" : "no",
-    views: $("fViews").value, saves: $("fSaves").value, new_follows: $("fFollows").value, watched_full_pct: $("fFull").value, avg_watch_s: $("fAvg").value,
-    likes: $("fLikes").value, shares: $("fShares").value, comments: $("fComments").value, top_countries: $("fCountries").value, post_ref: $("fRef").value,
-  };
-  const { row, error } = finishSocialRow(raw, {}, state.social || []);
-  if (error) { $("aFormMsg").textContent = "Check the form: " + error + "."; return; }
-  $("aFormMsg").textContent = "Saving…";
-  const n = await saveSocial([row], "aFormMsg");
-  if (n === null) return;
-  $("aFormMsg").textContent = `Saved video ${row.video_no} on ${platName(row.platform)}.`;
-  for (const id of ["fVideo", "fTime", "fLength", "fHook", "fViews", "fSaves", "fFollows", "fFull", "fAvg", "fLikes", "fShares", "fComments", "fCountries", "fRef"]) $(id).value = "";
-  $("fEmoji").checked = false; typeTouched = false; $("fType").value = "other";
-});
 
 function openTab(name) {
-  const tabs = { numbers: "Numbers", schedule: "Schedule", rules: "Rules", tips: "Tips", analytics: "Analytics" };
+  const tabs = { numbers: "Numbers", schedule: "Schedule", rules: "Rules", tips: "Tips" };
   if (!tabs[name]) name = "numbers";
   for (const [key, id] of Object.entries(tabs)) {
     $("tab" + id).hidden = key !== name;
@@ -1246,18 +1043,18 @@ function openTab(name) {
   const strip = $("tabBtn" + tabs[name]).parentElement, btn = $("tabBtn" + tabs[name]);
   strip.scrollLeft = Math.max(0, btn.offsetLeft - strip.offsetLeft - (strip.clientWidth - btn.offsetWidth) / 2);
   try { localStorage.setItem("dashboardTab", name); } catch (_) { /* private window: not remembered */ }
-  if (name === "schedule") { planScrolled = false; renderPlan(); } else if (name === "numbers") renderChart(); else if (name === "analytics") renderAnalytics();
+  if (name === "schedule") { planScrolled = false; renderPlan(); } else if (name === "numbers") { renderChart(); renderHookChart(); }
 }
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
   history.replaceState(null, "", b.dataset.tab === "numbers" ? location.pathname : "#" + b.dataset.tab);
   openTab(b.dataset.tab);
 }));
-let firstTab = ["schedule", "rules", "tips", "analytics"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "numbers";
+let firstTab = ["schedule", "rules", "tips"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "numbers";
 if (!location.hash) { try { firstTab = localStorage.getItem("dashboardTab") || "numbers"; } catch (_) { /* default */ } }
 openTab(firstTab);
 
 $("pDate").value = daysAgo(0);
-window.addEventListener("resize", () => { if (!$("app").hidden) { renderChart(); if (!$("tabAnalytics").hidden) renderAnalytics(); } });
+window.addEventListener("resize", () => { if (!$("app").hidden) { renderChart(); renderHookChart(); } });
 show();
 </script>
 </body>
