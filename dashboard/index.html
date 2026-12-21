@@ -138,7 +138,8 @@
   .seg button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 3px rgba(30,26,22,.12); }
   .hbar { height: 10px; background: var(--sand); border-radius: 99px; overflow: hidden; min-width: 80px; }
   .hbar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
-  .tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 2px solid var(--line); }
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 2px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; }
   .tabs button { background: none; border-radius: 0; height: 44px; padding: 0 14px; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; }
   .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent-edge); }
   .pday { display: grid; grid-template-columns: 116px 1fr; gap: 14px; padding: 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); scroll-margin-top: 4px; }
@@ -1242,6 +1243,8 @@ function openTab(name) {
     $("tab" + id).hidden = key !== name;
     $("tabBtn" + id).setAttribute("aria-selected", String(key === name));
   }
+  const strip = $("tabBtn" + tabs[name]).parentElement, btn = $("tabBtn" + tabs[name]);
+  strip.scrollLeft = Math.max(0, btn.offsetLeft - strip.offsetLeft - (strip.clientWidth - btn.offsetWidth) / 2);
   try { localStorage.setItem("dashboardTab", name); } catch (_) { /* private window: not remembered */ }
   if (name === "schedule") { planScrolled = false; renderPlan(); } else if (name === "numbers") renderChart(); else if (name === "analytics") renderAnalytics();
 }
