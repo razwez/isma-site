@@ -81,6 +81,8 @@
   table.postt td.hook { text-align: left; white-space: normal; min-width: 200px; font-size: 14px; }
   table.postt td.l, table.postt th.l { text-align: left; }
   table.postt td.credit { font-weight: 800; }
+  .res { display: inline-block; border-radius: 99px; padding: 2px 10px; font-size: 13px; font-weight: 700; background: var(--grey-tint); }
+  .res.win { background: var(--known-tint); color: var(--known); } .res.flop { background: var(--bad-tint); color: var(--bad); }
   .row-btns { display: flex; gap: 6px; }
   tr.edit-row td { background: var(--sand); }
   .pedit { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; align-items: end; }
@@ -204,6 +206,17 @@
         </tbody>
       </table></div>
     </div>
+    <div class="card tips" style="margin-bottom:16px">
+      <h2>Testing rules</h2>
+      <ul>
+        <li>Change one main thing per video: the hook, the edit or the footage.</li>
+        <li>Judge a video after 24 hours, not the same night.</li>
+        <li>Winner: over 1,500 Instagram views. Make 3 more like it.</li>
+        <li>Drop a hook type after 3 tries, all under 500.</li>
+        <li>Downloads beat views. If two are close, copy the one with more downloads.</li>
+        <li>Brand: 5 days a week of what works, 2 days a week of something new.</li>
+      </ul>
+    </div>
     </div>
 
     <div id="tabTips" role="tabpanel" hidden>
@@ -300,7 +313,7 @@
 
     <div class="card" style="margin-bottom:16px">
       <h2>Posts</h2>
-      <p class="sub">Log each post, then tap Edit (or import a CSV below) to add its hook and numbers. “Trials after” and “Downloads after” count the day it went out and the two days after; when posts share a day, its count is split between them.</p>
+      <p class="sub">Log each post, then tap Edit (or import a CSV below) to add its hook and numbers. “Trials after” and “Downloads after” count the day it went out and the two days after; when posts share a day, its count is split between them. Instagram posts get a result 24 hours after posting, from the views saved here: Winner over 1,500, Keep testing 500 to 1,500, Flop under 500.</p>
       <form class="add" id="postForm">
         <input type="date" id="pDate" required aria-label="Date posted">
         <input type="time" id="pTime" aria-label="Time posted (UK, optional)" title="Time posted (UK, optional)">
@@ -310,11 +323,11 @@
         <button class="primary" type="submit">Add post</button>
         <datalist id="accounts"></datalist>
       </form>
-      <div class="scroll"><table class="postt"><thead><tr><th>Date</th><th>Time (UK)</th><th class="l">Account</th><th>Trials after</th><th>Downloads after</th><th>Video</th><th class="l">Hook</th><th class="l">Hook type</th><th>Emoji</th><th>Length</th><th>Views</th><th>Saves</th><th>Follows</th><th>Watched full</th><th class="l">Note</th><th></th></tr></thead><tbody id="postRows"></tbody></table></div>
+      <div class="scroll"><table class="postt"><thead><tr><th>Date</th><th>Time (UK)</th><th class="l">Account</th><th>Trials after</th><th>Downloads after</th><th>Video</th><th class="l">Hook</th><th class="l">Hook type</th><th>Emoji</th><th class="l">Testing</th><th>Length</th><th>Views</th><th class="l">Result</th><th>Saves</th><th>Follows</th><th>5-second hold</th><th>Watched full</th><th class="l">Note</th><th></th></tr></thead><tbody id="postRows"></tbody></table></div>
       <p class="muted" id="noPosts" hidden>No posts logged yet.</p>
       <details class="import">
         <summary>Import numbers from a CSV</summary>
-        <p class="sub">The export’s columns (video_no, hook, platform, posted_uk, length_s, views, saves, new_follows, watched_full_pct; hook_type and emoji optional). Each row fills the brand post on that platform logged nearest its date and time. Blank numbers keep what’s saved.</p>
+        <p class="sub">The export’s columns (video_no, hook, platform, posted_uk, length_s, views, saves, new_follows, watched_full_pct, testing, hold_5s_pct; hook_type optional). Emoji is worked out from the hook. Each row fills the brand post on that platform logged nearest its date and time. Empty cells keep what’s saved.</p>
         <form id="statsForm">
           <textarea id="statsCsv" rows="5" required aria-label="CSV rows" placeholder="video_no,hook,platform,posted_uk,length_s,views,…"></textarea>
           <div class="import-row"><label>Or choose a file <input type="file" id="statsFile" accept=".csv,text/csv"></label><button class="primary" type="submit">Import</button></div>
@@ -331,10 +344,19 @@
     </div>
 
     <div class="card" style="margin-bottom:16px">
-      <h2>Day by day</h2>
-      <p class="sub">Last 14 days, newest first. Apple’s numbers arrive a day or two late. Instagram link, App Store search and Other come from Apple’s analytics, which counts downloads a little differently from the Downloads column.</p>
+      <h2>Hook scoreboard</h2>
+      <p class="sub">Instagram only, posts over 24 hours old with views added. Downloads after is the total for that hook type.</p>
       <div class="scroll"><table>
-        <thead><tr><th>Date</th><th>New trials</th><th>Active trials</th><th>Turned paid</th><th>Downloads</th><th>Instagram link</th><th>App Store search</th><th>Other</th><th>Page views</th><th>View → download</th><th style="text-align:left">Posts</th></tr></thead>
+        <thead><tr><th>Hook type</th><th>Tries</th><th>Average views</th><th>Downloads after</th><th style="text-align:left">What to do next</th></tr></thead>
+        <tbody id="scoreRows"></tbody>
+      </table></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h2>Day by day</h2>
+      <p class="sub">Last 14 days, newest first. Apple’s numbers arrive a day or two late. The three columns after Downloads come from Apple’s analytics, which counts a little differently. “From another app” means they tapped a link in another app, such as Instagram or TikTok; Apple doesn’t tell us which app.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Date</th><th>New trials</th><th>Active trials</th><th>Turned paid</th><th>Downloads</th><th>From another app</th><th>App Store search</th><th>Other</th><th>Page views</th><th>View → download</th><th style="text-align:left">Posts</th></tr></thead>
         <tbody id="dayRows"></tbody>
       </table></div>
     </div>
@@ -606,7 +628,7 @@ const trialsAfter = (day) => { let s = 0, any = false; for (let n = 0; n <= 2; n
 // ---------- render ----------
 
 function render() {
-  renderStatus(); renderKpis(); renderHookChart(); renderHeard(); renderPlan(); renderCompare(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel();
+  renderStatus(); renderKpis(); renderHookChart(); renderScoreboard(); renderHeard(); renderPlan(); renderCompare(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel();
 }
 
 function renderStatus() {
@@ -641,7 +663,10 @@ function renderKpis() {
   if (active === undefined) for (let n = 0; n < 7 && active === undefined; n++) active = get(daysAgo(n), "revenuecat", "active_trials");
   $("kActive").textContent = num(active);
   const weekAgo = get(daysAgo(7), "revenuecat", "active_trials");
-  $("kActiveNote").textContent = typeof weekAgo === "number" && typeof active === "number" ? `${active - weekAgo >= 0 ? "+" : ""}${active - weekAgo} on a week ago` : "Running right now";
+  const change = typeof weekAgo === "number" && typeof active === "number" ? `${active - weekAgo >= 0 ? "+" : ""}${active - weekAgo} on a week ago` : "Running right now";
+  // Cancelled = still in the free week with renewal turned off. Before the morning's collection, yesterday's split.
+  const split = [now, state.days[daysAgo(1)]?.revenuecat_now].find((s) => typeof s?.trials_cancelled === "number");
+  $("kActiveNote").textContent = split && active ? `${num(split.trials_renew)} will renew, ${num(split.trials_cancelled)} cancelled · ${change}` : change;
 
   $("kNew").textContent = num(get(daysAgo(1), "revenuecat", "new_trials"));
   const week = sum(1, 7, "revenuecat", "new_trials");
@@ -753,14 +778,15 @@ function renderPosts() {
       el("td", { class: "credit" }, num1(creditAfter(p, state.posts, (d) => get(d, "revenuecat", "new_trials"), today))),
       el("td", { class: "credit" }, num1(creditAfter(p, state.posts, downloadsOn, today))),
       el("td", {}, p.video_no || "–"), hookCell, el("td", { class: "l" }, HOOK_TYPES[p.hook_type] || "–"),
-      el("td", {}, p.emoji === true ? "Yes" : p.emoji === false ? "No" : "–"), el("td", {}, p.length_s != null ? p.length_s + "s" : "–"),
-      el("td", {}, num(p.views)), el("td", {}, num(p.saves)), el("td", {}, num(p.new_follows)),
+      el("td", {}, p.hook ? (hasEmoji(p.hook) ? "Yes" : "No") : "–"), el("td", { class: "hook" }, p.testing || "–"), el("td", {}, p.length_s != null ? p.length_s + "s" : "–"),
+      el("td", {}, num(p.views)), resultCell(p), el("td", {}, num(p.saves)), el("td", {}, num(p.new_follows)),
+      el("td", {}, p.hold_5s_pct != null ? p.hold_5s_pct + "%" : "–"),
       el("td", {}, p.watched_full_pct != null ? p.watched_full_pct + "%" : "–"),
       noteCell);
     const edit = el("button", { type: "button" }, "Edit");
     edit.addEventListener("click", () => {
       const open = tr.nextElementSibling?.classList.contains("edit-row");
-      if (open) tr.nextElementSibling.remove(); else tr.after(postEditRow(p, 16));
+      if (open) tr.nextElementSibling.remove(); else tr.after(postEditRow(p, 19));
     });
     const del = el("button", { class: "del", type: "button" }, "Delete");
     let armed = false;
@@ -804,17 +830,14 @@ function renderDays() {
   }
 }
 
-// Apple's analytics downloads for a day, as [Instagram link, App Store search, other]. The Instagram link is any
-// tracking-link campaign naming Instagram (the bio link is brand_ig); "Other apps", websites and the rest are other.
+// Apple's analytics downloads for a day, as [from another app, App Store search, other]. Apple says a download
+// came from a tap in another app ("App referrer") but not which app, so Instagram can't be told apart from TikTok.
 function downloadSplit(d) {
   const total = get(d, "apple_analytics", "downloads");
   if (typeof total !== "number") return [undefined, undefined, undefined];
-  let ig = 0, search = 0;
-  for (const [k, v] of Object.entries(get(d, "apple_analytics", "links") || {})) {
-    if (k === "(App Store search)") search += v;
-    else if (!k.startsWith("(") && /(^|[^a-z])ig([^a-z]|$)|insta/i.test(k)) ig += v;
-  }
-  return [ig, search, Math.max(0, total - ig - search)];
+  const links = get(d, "apple_analytics", "links") || {};
+  const apps = links["(App referrer)"] || 0, search = links["(App Store search)"] || 0;
+  return [apps, search, Math.max(0, total - apps - search)];
 }
 
 function renderLinks() {
@@ -857,6 +880,43 @@ function guessHookType(hook) {
   return "other";
 }
 
+const hasEmoji = (text) => /(?![©®™])\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(String(text || ""));
+
+const isInstagram = (account) => /(^|[^a-z])ig([^a-z]|$)|insta/i.test(account || "");
+
+// When a post went out, in ms, reading its date and time as UK time. With no time, the end of that day.
+function postedAt(p) {
+  const guess = Date.parse(`${p.posted_on}T${(p.posted_time || "23:59").slice(0, 5)}:00Z`);
+  const uk = new Date(guess).toLocaleString("sv-SE", { timeZone: "Europe/London" }).replace(" ", "T") + "Z";
+  return guess - (Date.parse(uk) - guess);
+}
+
+// An Instagram post's result from its views: "early" for its first 24 hours, null for TikTok or with no views yet.
+function postResult(p, now) {
+  if (!isInstagram(p.account)) return null;
+  if (now - postedAt(p) < 24 * 3600 * 1000) return "early";
+  if (typeof p.views !== "number") return null;
+  return p.views > 1500 ? "win" : p.views >= 500 ? "test" : "flop";
+}
+
+// One line per hook type over the Instagram posts old enough to score, best average first.
+function scoreboard(posts, now, downloadsAfter) {
+  const groups = {};
+  for (const p of posts) {
+    const result = postResult(p, now);
+    if (!p.hook_type || !result || result === "early") continue;
+    (groups[p.hook_type] ??= []).push({ p, result });
+  }
+  return Object.entries(groups).map(([type, list]) => {
+    const downloads = list.map(({ p }) => downloadsAfter(p)).filter((v) => typeof v === "number");
+    return {
+      type, tries: list.length, views: list.reduce((s, { p }) => s + p.views, 0) / list.length,
+      downloads: downloads.length ? downloads.reduce((s, v) => s + v, 0) : undefined,
+      next: list.some((x) => x.result === "win") ? "Make 3 more" : list.length >= 3 && list.every((x) => x.result === "flop") ? "Drop" : "Keep testing",
+    };
+  }).sort((a, b) => b.views - a.views);
+}
+
 function parseCsv(text) {
   const rows = []; let row = [], field = "", quoted = false;
   for (let i = 0; i < text.length; i++) {
@@ -879,8 +939,8 @@ const minutesOf = (day, time) => Date.parse(day + "T00:00:00Z") / 60000 + (time 
 
 // A CSV export → one change per logged post. Each row is matched to a post on the same account (instagram →
 // brand_ig, tiktok → brand_tt, unless the CSV has an account column) at the nearest time within 3 hours, or on the
-// same day when the post has no time. Blank numbers leave what's saved. Missing tags come from the hook, then from
-// another post of the same video. A post with no time takes the CSV's.
+// same day when the post has no time. An empty cell leaves what's saved. A hook type not given or saved comes from the
+// hook, then from another post of the same video; emoji always comes from the hook. A post with no time takes the CSV's.
 function statsFromCsv(text, posts) {
   const table = parseCsv(text);
   if (table.length < 2) return { changes: [], problems: ["Paste the header line and at least one row."] };
@@ -910,10 +970,10 @@ function statsFromCsv(text, posts) {
     const typeGiven = Object.keys(HOOK_TYPES).find((k) => k === given || HOOK_TYPES[k].toLowerCase() === given || (k === "duolingo" && given.startsWith("duolingo")));
     const guessed = guessHookType(hook || best.hook);
     const sameVideo = posts.find((p) => p.id !== best.id && p.video_no && p.video_no === (video || best.video_no) && p.hook_type);
-    c.hook_type = typeGiven || (guessed && guessed !== "other" ? guessed : sameVideo?.hook_type) || guessed || best.hook_type || "other";
-    const e = String(raw.emoji ?? "").trim().toLowerCase();
-    c.emoji = e ? ["yes", "y", "true", "1"].includes(e) : best.emoji ?? false;
-    for (const [k, int] of [["length_s", false], ["views", true], ["saves", true], ["new_follows", true], ["watched_full_pct", false]]) { const v = toNum(raw[k], int); if (v !== null) c[k] = v; }
+    c.hook_type = typeGiven || best.hook_type || (guessed && guessed !== "other" ? guessed : sameVideo?.hook_type) || guessed || "other";
+    if (hook || best.hook) c.emoji = hasEmoji(hook || best.hook);
+    const testing = blank(raw.testing); if (testing) c.testing = testing.slice(0, 200);
+    for (const [k, int] of [["length_s", false], ["views", true], ["saves", true], ["new_follows", true], ["hold_5s_pct", false], ["watched_full_pct", false]]) { const v = toNum(raw[k], int); if (v !== null) c[k] = v; }
     if (!best.posted_time && time) c.posted_time = time;
     changes.push(c);
   }
@@ -947,6 +1007,26 @@ async function savePostStats(changes, msgEl) {
   } catch (e) { msgEl.textContent = "Couldn’t save: " + (e?.message || "network error") + ". Nothing was changed."; return false; }
 }
 
+function resultCell(p) {
+  const result = postResult(p, Date.now());
+  const td = el("td", { class: "l" });
+  if (result) td.append(el("span", { class: "res " + result }, { early: "Too early", win: "Winner", test: "Keep testing", flop: "Flop" }[result]));
+  else td.textContent = "–";
+  return td;
+}
+
+function renderScoreboard() {
+  const body = $("scoreRows"); body.replaceChildren();
+  const rows = scoreboard(state.posts, Date.now(), (p) => creditAfter(p, state.posts, downloadsOn, daysAgo(0)));
+  if (!rows.length) { const tr = el("tr"); tr.append(el("td", { class: "muted", colspan: "5" }, "No posts old enough to score yet")); body.append(tr); return; }
+  for (const x of rows) {
+    const tr = el("tr"), next = el("td", { style: "text-align:left" });
+    next.append(el("span", { class: "res " + ({ "Make 3 more": "win", Drop: "flop" }[x.next] || "") }, x.next));
+    tr.append(el("td", {}, HOOK_TYPES[x.type] || x.type), el("td", {}, num(x.tries)), el("td", { class: "lead" }, num(Math.round(x.views))), el("td", {}, num1(x.downloads)), next);
+    body.append(tr);
+  }
+}
+
 // The edit row under a post: every tag and number, saved together.
 function postEditRow(p, colspan) {
   const tr = el("tr", { class: "edit-row" }), td = el("td", { colspan: String(colspan) });
@@ -957,12 +1037,12 @@ function postEditRow(p, colspan) {
   const hook = field("Hook", input(p.hook, { maxlength: "300" })); hook.parentElement.classList.add("wide");
   const type = el("select"); type.append(el("option", { value: "" }, "–"), ...Object.entries(HOOK_TYPES).map(([k, v]) => el("option", { value: k }, v))); type.value = p.hook_type || "";
   field("Hook type", type);
-  const emoji = el("select"); emoji.append(el("option", { value: "" }, "–"), el("option", { value: "true" }, "Yes"), el("option", { value: "false" }, "No")); emoji.value = p.emoji === null || p.emoji === undefined ? "" : String(p.emoji);
-  field("Emoji", emoji);
+  const testing = field("Testing (the one thing that’s different)", input(p.testing, { maxlength: "200" })); testing.parentElement.classList.add("wide");
   const length = field("Length (s)", input(p.length_s, { inputmode: "decimal" }));
   const views = field("Views", input(p.views, { inputmode: "numeric" }));
   const saves = field("Saves", input(p.saves, { inputmode: "numeric" }));
   const follows = field("Follows", input(p.new_follows, { inputmode: "numeric" }));
+  const hold = field("5-second hold %", input(p.hold_5s_pct, { inputmode: "decimal" }));
   const full = field("Watched full %", input(p.watched_full_pct, { inputmode: "decimal" }));
   hook.addEventListener("input", () => { if (!type.dataset.touched) { const g = guessHookType(hook.value); if (g) type.value = g; } });
   type.addEventListener("change", () => { type.dataset.touched = "1"; });
@@ -975,9 +1055,10 @@ function postEditRow(p, colspan) {
     e.preventDefault(); msg.textContent = "";
     const change = {
       id: p.id, video_no: padVideo(video.value) || null, hook: hook.value.trim() || null, hook_type: type.value || null,
-      emoji: emoji.value === "" ? null : emoji.value === "true", length_s: toNum(length.value), views: toNum(views.value, true),
-      saves: toNum(saves.value, true), new_follows: toNum(follows.value, true), watched_full_pct: toNum(full.value),
+      emoji: hook.value.trim() ? hasEmoji(hook.value) : null, testing: testing.value.trim() || null, length_s: toNum(length.value), views: toNum(views.value, true),
+      saves: toNum(saves.value, true), new_follows: toNum(follows.value, true), hold_5s_pct: toNum(hold.value), watched_full_pct: toNum(full.value),
     };
+    if (change.hold_5s_pct !== null && (change.hold_5s_pct < 0 || change.hold_5s_pct > 100)) { msg.textContent = "5-second hold % must be 0 to 100."; return; }
     if (change.watched_full_pct !== null && (change.watched_full_pct < 0 || change.watched_full_pct > 100)) { msg.textContent = "Watched full % must be 0 to 100."; return; }
     save.disabled = true;
     if (await savePostStats([change], msg)) load(); else save.disabled = false;
