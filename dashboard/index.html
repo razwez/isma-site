@@ -327,7 +327,7 @@
       <p class="muted" id="noPosts" hidden>No posts logged yet.</p>
       <details class="import">
         <summary>Import numbers from a CSV</summary>
-        <p class="sub">The export’s columns (video_no, hook, platform, posted_uk, length_s, views, saves, new_follows, watched_full_pct, testing, hold_5s_pct; hook_type optional). Emoji is worked out from the hook. Each row fills the brand post on that platform logged nearest its date and time. Empty cells keep what’s saved.</p>
+        <p class="sub">The export’s columns (video_no, hook, platform, posted_uk, length_s, views, saves, new_follows, watched_full_pct, testing, hold_5s_pct; hook_type optional). Emoji is worked out from the hook. Each row updates the brand post with the same video number, or the one logged nearest its date and time. Posts that aren’t logged yet are added automatically. Empty cells keep what’s saved.</p>
         <form id="statsForm">
           <textarea id="statsCsv" rows="5" required aria-label="CSV rows" placeholder="video_no,hook,platform,posted_uk,length_s,views,…"></textarea>
           <div class="import-row"><label>Or choose a file <input type="file" id="statsFile" accept=".csv,text/csv"></label><button class="primary" type="submit">Import</button></div>
@@ -937,34 +937,72 @@ const blank = (v) => { const s = String(v ?? "").trim(); return s ? s : null; };
 const padVideo = (v) => { const s = String(v ?? "").trim(); return /^\d$/.test(s) ? "0" + s : s; };
 const minutesOf = (day, time) => Date.parse(day + "T00:00:00Z") / 60000 + (time ? Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)) : 12 * 60);
 
-// A CSV export → one change per logged post. Each row is matched to a post on the same account (instagram →
-// brand_ig, tiktok → brand_tt, unless the CSV has an account column) at the nearest time within 3 hours, or on the
-// same day when the post has no time. An empty cell leaves what's saved. A hook type not given or saved comes from the
-// hook, then from another post of the same video; emoji always comes from the hook. A post with no time takes the CSV's.
+// When a CSV row went out: { day, time } in UK time ("~" ignored, time null when not given), or null if it isn't real.
+function csvWhen(raw) {
+  const m = String(raw || "").replace(/~/g, " ").trim().match(/^(\d{4}-\d{2}-\d{2})(?:[ T]+(\d{1,2}):(\d{2}))?/);
+  if (!m) return null;
+  const day = new Date(m[1] + "T00:00:00Z");
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== m[1]) return null;
+  if (m[2] && (Number(m[2]) > 23 || Number(m[3]) > 59)) return null;
+  return { day: m[1], time: m[2] ? m[2].padStart(2, "0") + ":" + m[3] : null };
+}
+
+// Why the database would refuse a row's numbers, or null. Checked first, as one refused row stops the whole save.
+function badCell(c) {
+  if ((c.video_no || "").length > 10) return "the video number is too long";
+  if ((c.hook || "").length > 300) return "the hook is over 300 characters";
+  for (const k of ["length_s", "views", "saves", "new_follows"]) if (c[k] < 0) return `${k} is below 0`;
+  for (const k of ["hold_5s_pct", "watched_full_pct"]) if (c[k] < 0 || c[k] > 100) return `${k} must be 0 to 100`;
+  return null;
+}
+
+// A CSV export → changes to logged posts, posts to add, and the rows skipped with why. A row belongs to the post on
+// the same account (instagram → brand_ig, tiktok → brand_tt, unless the CSV has an account column) with its video_no;
+// failing that, to the nearest one within 3 hours (or on the same day when the post has no time) that doesn't have a
+// different video_no; failing that, it's a new post. The closest pairs are matched first, so a new post's row can't
+// take the post that another row fits better. An empty cell leaves what's saved. A hook type not given or saved comes
+// from the hook, then from another post of the same video; emoji always comes from the hook. A post with no time
+// takes the CSV's.
 function statsFromCsv(text, posts) {
   const table = parseCsv(text);
-  if (table.length < 2) return { changes: [], problems: ["Paste the header line and at least one row."] };
+  if (table.length < 2) return { changes: [], adds: [], problems: ["Paste the header line and at least one row."] };
+  if (table.length > 201) return { changes: [], adds: [], problems: ["Import 200 rows or fewer at a time."] };
   const alias = { follows: "new_follows", type: "hook_type", video: "video_no" };
   const head = table[0].map((h) => { const k = h.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""); return alias[k] || k; });
-  const used = new Set(), changes = [], problems = [];
-  const rows = table.slice(1).map((cells, i) => ({ line: i + 2, raw: Object.fromEntries(head.map((h, j) => [h, cells[j]])) }));
-  for (const { line, raw } of rows) {
+  const used = new Set(), changes = [], adds = [], skipped = [], rows = [];
+  const skip = (line, why) => skipped.push({ line, why });
+  table.slice(1).forEach((cells, i) => {
+    const line = i + 2, raw = Object.fromEntries(head.map((h, j) => [h, cells[j]]));
     const platform = String(raw.platform || "").trim().toLowerCase();
     const account = blank(raw.account)?.toLowerCase() || { instagram: "brand_ig", ig: "brand_ig", tiktok: "brand_tt", tt: "brand_tt" }[platform];
-    const when = String(raw.posted_uk || raw.posted_on || "").match(/^(\d{4}-\d{2}-\d{2})(?:[ T]+~?\s*(\d{1,2}):(\d{2}))?/);
-    if (!account || !when) { problems.push(`Row ${line}: needs a platform and a date`); continue; }
-    const day = when[1], time = when[2] ? when[2].padStart(2, "0") + ":" + when[3] : null;
-    const at = minutesOf(day, time);
-    let best = null, bestGap = Infinity;
-    for (const p of posts) {
-      if (p.account !== account || used.has(p.id)) continue;
-      const gap = p.posted_time ? Math.abs(minutesOf(p.posted_on, p.posted_time) - at) : p.posted_on === day ? 0 : Infinity;
-      if ((p.posted_time ? gap <= 180 : gap === 0) && gap < bestGap) { best = p; bestGap = gap; }
+    const when = csvWhen(raw.posted_uk || raw.posted_on);
+    const why = [!account && "platform", !when && "date"].filter(Boolean).join(" or ");
+    if (why) { skip(line, `no valid ${why}`); return; }
+    rows.push({ line, raw, account, ...when, at: minutesOf(when.day, when.time), video: padVideo(raw.video_no), post: null });
+  });
+
+  const free = (r, p) => p.account === r.account && !used.has(p.id);
+  const gapTo = (r, p) => (p.posted_time ? Math.abs(minutesOf(p.posted_on, p.posted_time) - r.at) : p.posted_on === r.day ? 0 : Infinity);
+  const sameVideoNo = (r, p) => !!r.video && padVideo(p.video_no) === r.video;
+  const otherVideoNo = (r, p) => !!r.video && !!p.video_no && !sameVideoNo(r, p);
+  const pair = (fits, gap) => {
+    const pairs = rows.filter((r) => !r.post).flatMap((r) => posts.filter((p) => free(r, p) && fits(r, p)).map((p) => ({ r, p, gap: gap(r, p) })));
+    for (const { r, p } of pairs.sort((x, y) => x.gap - y.gap)) if (!r.post && !used.has(p.id)) { r.post = p; used.add(p.id); }
+  };
+  pair(sameVideoNo, (r, p) => Math.abs(minutesOf(p.posted_on, p.posted_time) - r.at));
+  pair((r, p) => !otherVideoNo(r, p) && gapTo(r, p) <= (p.posted_time ? 180 : 0), gapTo);
+
+  const newVideos = new Map();
+  for (const r of rows) {
+    const { line, raw, video, time } = r, best = r.post || {};
+    const key = r.account + " " + video;
+    if (!r.post) {
+      if (video && (newVideos.has(key) || posts.some((p) => p.account === r.account && sameVideoNo(r, p)))) { skip(line, `video ${video} on ${r.account} is already in another row`); continue; }
+      // With no time to tell them apart, a post that day could be this one: adding it might make a copy.
+      if (!time && posts.some((p) => free(r, p) && p.posted_on === r.day && !otherVideoNo(r, p))) { skip(line, `add a time: ${r.account} already has a post on ${r.day}`); continue; }
     }
-    if (!best) { problems.push(`Row ${line}: no ${account} post logged near ${day}${time ? " " + time : ""}`); continue; }
-    used.add(best.id);
-    const c = { id: best.id };
-    const video = padVideo(raw.video_no); if (video) c.video_no = video;
+    const c = r.post ? { id: best.id } : {};
+    if (video) c.video_no = video;
     const hook = blank(raw.hook); if (hook) c.hook = hook;
     const given = String(raw.hook_type || "").trim().toLowerCase();
     const typeGiven = Object.keys(HOOK_TYPES).find((k) => k === given || HOOK_TYPES[k].toLowerCase() === given || (k === "duolingo" && given.startsWith("duolingo")));
@@ -974,10 +1012,40 @@ function statsFromCsv(text, posts) {
     if (hook || best.hook) c.emoji = hasEmoji(hook || best.hook);
     const testing = blank(raw.testing); if (testing) c.testing = testing.slice(0, 200);
     for (const [k, int] of [["length_s", false], ["views", true], ["saves", true], ["new_follows", true], ["hold_5s_pct", false], ["watched_full_pct", false]]) { const v = toNum(raw[k], int); if (v !== null) c[k] = v; }
-    if (!best.posted_time && time) c.posted_time = time;
-    changes.push(c);
+    const bad = badCell(c); if (bad) { skip(line, bad); continue; }
+    if (r.post) {
+      if (!best.posted_time && time) c.posted_time = time;
+      changes.push(c);
+    } else {
+      if (video) newVideos.set(key, line);
+      const link = String(raw.post_url_or_id || "").trim();
+      adds.push({ line, post: { p_posted_on: r.day, p_account: r.account, p_link: /^https:\/\//.test(link) && link.length <= 500 ? link : "", p_note: "", p_posted_time: time }, stats: c });
+    }
   }
-  return { changes, problems };
+  return { changes, adds, problems: skipped.sort((x, y) => x.line - y.line).map(({ line, why }) => `Row ${line}: ${why}`) };
+}
+
+// Imports a CSV through db: { posts() → every logged post, add(post) → its new id, save(changes) }, each throwing on
+// failure. It reads the posts afresh so a stale page can't add one twice. If it stops part-way, the posts already added
+// have their date and time, so importing the same file again finds them and fills them in.
+async function importCsv(text, db) {
+  let posts;
+  try { posts = await db.posts(); } catch (_) { return { done: false, saved: false, message: "Couldn’t check which posts are already logged. Nothing was changed. Try again." }; }
+  const { changes, adds, problems } = statsFromCsv(text, posts);
+  const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const skipped = problems.length ? ` Skipped: ${problems.join(" · ")}` : "";
+  const added = []; let failed = false;
+  for (const { post, stats } of adds) {
+    try { added.push({ ...stats, id: await db.add(post) }); } catch (_) { failed = true; break; }
+  }
+  const all = [...changes, ...added];
+  try { if (all.length) await db.save(all); } catch (e) {
+    const why = e?.message || "network error";
+    return { done: false, saved: added.length > 0, message: `Couldn’t save the numbers: ${why}.` + (added.length ? ` ${count(added.length, "new post")} added without numbers. Import the same file again to finish.` : " No numbers were changed. Try again.") + skipped };
+  }
+  const message = `Updated ${count(changes.length, "post")}, added ${count(added.length, "new post")}.`;
+  if (failed) return { done: false, saved: all.length > 0, message: `${message} ${count(adds.length - added.length, "new post")} couldn’t be added. Import the same file again to finish.${skipped}` };
+  return { done: all.length > 0, saved: all.length > 0, message: message + skipped };
 }
 
 // "Trials after" / "Downloads after": the day a post went out and the two days after. When several posts' windows
@@ -1068,16 +1136,24 @@ function postEditRow(p, colspan) {
 }
 
 $("statsFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) $("statsCsv").value = await f.text(); });
+const importDb = {
+  // Every post, not only the 60 days on the page: an older one mustn't look missing and be added again.
+  posts: async () => { const { data, error } = await sb.rpc("dashboard_read", { p_from: "2000-01-01" }); if (error) throw error; return data.posts; },
+  add: async (post) => { const { data, error } = await sb.rpc("dashboard_post_add", post); if (error) throw error; return data; },
+  save: async (changes) => { const { error } = await sb.rpc("dashboard_post_stats", { p_rows: changes }); if (error) throw error; },
+};
+let importing = false;
 $("statsForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const msg = $("statsMsg");
-  const { changes, problems } = statsFromCsv($("statsCsv").value, state.posts);
-  if (!changes.length) { msg.textContent = problems.join(" · ") || "No rows found."; return; }
-  msg.textContent = "Saving…";
-  if (!(await savePostStats(changes, msg))) return;
-  msg.textContent = `Filled ${changes.length} post${changes.length === 1 ? "" : "s"}.` + (problems.length ? ` Not matched: ${problems.join(" · ")}` : "");
-  $("statsCsv").value = ""; $("statsFile").value = "";
-  load();
+  if (importing) return;
+  importing = true;
+  const msg = $("statsMsg"); msg.textContent = "Saving…";
+  try {
+    const { done, saved, message } = await importCsv($("statsCsv").value, importDb);
+    msg.textContent = message;
+    if (done) { $("statsCsv").value = ""; $("statsFile").value = ""; }
+    if (saved) await load();
+  } finally { importing = false; }
 });
 
 const NS = "http://www.w3.org/2000/svg";
