@@ -12,7 +12,7 @@
 <!--
   Isma's private dashboard (14 Dec 2026). The page holds no data: it signs an admin in with an emailed code and
   reads public.dashboard_read, which refuses everyone else (supabase/migrations/20261214210826_dashboard.sql).
-  The numbers are collected by supabase/functions/dashboard-collect. The key below is the public one the app ships.
+  The numbers are collected by supabase/functions/dashboard-collect, and the social videos by dashboard-social. The key below is the public one the app ships.
 -->
 <style>
   :root {
@@ -144,6 +144,52 @@
   .pticks label { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; font-weight: 600; font-size: 14px; }
   .pticks label.on { border-color: var(--known); background: var(--known-tint); }
   .pticks input { width: 20px; height: 20px; margin: 0; accent-color: var(--known); }
+  /* the Morning tab */
+  .mbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 14px; }
+  .mbar .limits { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14px; color: var(--muted); }
+  .mbar .limits label { display: inline-flex; align-items: center; gap: 6px; }
+  .mbar .limits input { width: 84px; height: 40px; border-width: 1px; padding: 0 8px; }
+  .fresh { font-size: 14px; color: var(--muted); }
+  .warn { border: 2px solid var(--bad); background: var(--bad-tint); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
+  .warn b { color: var(--bad); display: block; }
+  .mgrid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 16px; }
+  @media (max-width: 760px) { .mgrid { grid-template-columns: minmax(0, 1fr); } }
+  .mgrid .full { grid-column: 1 / -1; }
+  .mcard { padding: 16px 18px; }
+  .vlist { display: grid; }
+  .vrow { width: 100%; height: auto; min-height: 64px; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; background: none; border-radius: 10px; padding: 10px 4px; font-weight: 400; }
+  .vitem + .vitem { border-top: 1px solid var(--line); }
+  .vthumb { width: 40px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--sand); display: grid; place-items: center; font-weight: 800; color: var(--muted); }
+  .vhook { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .vtags { color: var(--muted); font-size: 14px; }
+  .vtags .miss { color: var(--learning); font-weight: 700; }
+  .vnums { text-align: right; font-variant-numeric: tabular-nums; }
+  .vnums b { font-size: 20px; font-weight: 800; display: block; line-height: 1.15; }
+  .vnums small { color: var(--muted); font-size: 13px; display: block; }
+  .res.try { background: var(--sand); color: #7a4b00; }
+  .vedit { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 0 0 12px; display: grid; gap: 12px; }
+  .vedit h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { height: 40px; padding: 0 12px; font-size: 14px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chips button[aria-pressed="true"] { background: var(--known-tint); border-color: var(--known); color: var(--known); }
+  .chips input { height: 40px; width: 150px; font-size: 16px; border-width: 1px; border-radius: 99px; }
+  .vedit .hookin { width: 100%; }
+  .vstats { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--muted); }
+  .vstats b { color: var(--ink); }
+  .grow-line { width: 100%; height: 90px; display: block; }
+  .grow-line path { fill: none; stroke-width: 2.5; } .grow-line .ig { stroke: var(--learning); } .grow-line .tt { stroke: var(--known); }
+  .grow-line text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+  .rank { list-style: none; margin: 0; padding: 0; }
+  .rank li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .rank li:first-child { border-top: 0; }
+  .rank .n { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+  .rank .name { font-weight: 600; overflow-wrap: anywhere; }
+  .rank small { color: var(--muted); font-size: 13px; }
+  .rank .early { color: #7a4b00; }
+  .rank .why { grid-column: 1 / -1; }
+  .more { background: none; padding: 0; height: 44px; width: max-content; justify-self: start; font-size: 14px; color: var(--learning); }
+  .clips td, .clips th { text-align: left; } .clips td { white-space: normal; } .clips td:first-child { font-weight: 600; } .clips td small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
+  .clips .wait { color: var(--learning); font-weight: 700; } .clips .free { color: var(--known); font-weight: 700; }
   @media (max-width: 600px) { .pday { grid-template-columns: 1fr; gap: 8px; } .pdate { flex-direction: row; align-items: center; } }
 </style>
 </head>
@@ -174,11 +220,36 @@
 
   <div id="app" hidden>
     <nav class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabBtnMorning" data-tab="morning">Morning</button>
       <button type="button" role="tab" id="tabBtnNumbers" data-tab="numbers">Numbers</button>
       <button type="button" role="tab" id="tabBtnSchedule" data-tab="schedule">Posting schedule</button>
       <button type="button" role="tab" id="tabBtnRules" data-tab="rules">Posting rules</button>
       <button type="button" role="tab" id="tabBtnTips" data-tab="tips">Posting tips</button>
     </nav>
+
+    <div id="tabMorning" role="tabpanel" hidden>
+      <div id="mWarn"></div>
+      <div class="mbar">
+        <div class="seg" role="group" aria-label="Whose videos" id="mWho">
+          <button type="button" data-who="all">All</button><button type="button" data-who="lucy">Lucy</button><button type="button" data-who="sara">Sara</button><button type="button" data-who="isma">Isma</button>
+        </div>
+        <div class="limits"><label>Winner over <input id="limWin" inputmode="numeric" aria-label="Winner: over this many views"></label><label>Low under <input id="limLow" inputmode="numeric" aria-label="Low: under this many views"></label><span class="error" id="limMsg" role="status"></span></div>
+        <span class="fresh" id="mFresh"></span>
+      </div>
+      <div class="mgrid">
+        <div class="card mcard"><h2 id="mDayTitle">Yesterday’s videos</h2><p class="sub" id="mDaySub"></p><div class="vlist" id="mDay"></div></div>
+        <div class="card mcard"><h2 id="mBeforeTitle"></h2><p class="sub" id="mBeforeSub"></p><div class="vlist" id="mBefore"></div></div>
+        <div class="card mcard full" id="mLabelCard" hidden><h2 id="mLabelTitle"></h2><p class="sub">Tap a video, then tap its labels.</p><div class="vlist" id="mLabel"></div></div>
+        <div class="card mcard"><h2>Make more of these</h2><p class="sub">Winning hooks, with a face and clip they haven’t had.</p><ul class="rank" id="mMore"></ul></div>
+        <div class="card mcard"><h2>Stop using these</h2><p class="sub">Hooks that were low 3 times in a row.</p><ul class="rank" id="mStop"></ul></div>
+        <div class="card mcard"><h2>Best hooks</h2><p class="sub">By typical Instagram views at 24 hours.</p><ul class="rank" id="mHook"></ul></div>
+        <div class="card mcard"><h2>Best clips</h2><p class="sub">By typical Instagram views at 24 hours.</p><ul class="rank" id="mClip"></ul></div>
+        <div class="card mcard"><h2>Best faces</h2><p class="sub">By typical Instagram views at 24 hours.</p><ul class="rank" id="mFace"></ul></div>
+        <div class="card mcard"><h2>Best formats</h2><p class="sub">By typical Instagram views at 24 hours.</p><ul class="rank" id="mFormat"></ul></div>
+        <div class="card mcard full"><h2>When each clip was last used</h2><p class="sub">Leave 2 weeks before using a clip again on the same account.</p><div class="scroll"><table class="clips"><thead><tr><th>Clip</th><th>Last used</th><th>Use again</th></tr></thead><tbody id="mClips"></tbody></table></div><div id="mClipsMore"></div></div>
+        <div class="card mcard full"><h2>All videos</h2><p class="sub">Newest first. Tap one for its growth and labels.</p><div class="vlist" id="mAll"></div></div>
+      </div>
+    </div>
 
     <div id="tabRules" role="tabpanel" hidden>
     <div class="card" style="margin-bottom:16px">
@@ -313,7 +384,7 @@
 
     <div class="card" style="margin-bottom:16px">
       <h2>Posts</h2>
-      <p class="sub">Log each post, then tap Edit (or import a CSV below) to add its hook and numbers. “Trials after” and “Downloads after” count the day it went out and the two days after; when posts share a day, its count is split between them. Instagram posts get a result 24 hours after posting, from the views saved here: Winner over 1,500, Keep testing 500 to 1,500, Flop under 500.</p>
+      <p class="sub">Log each post, then tap Edit (or import a CSV below) to add its hook and numbers. “Trials after” and “Downloads after” count the day it went out and the two days after; when posts share a day, its count is split between them. Instagram posts get a result 24 hours after posting, from the views saved here: Winner, Try again or Low, by the limits on the Morning tab. Lucy’s and Sara’s come in from Fastlane by themselves.</p>
       <form class="add" id="postForm">
         <input type="date" id="pDate" required aria-label="Date posted">
         <input type="time" id="pTime" aria-label="Time posted (UK, optional)" title="Time posted (UK, optional)">
@@ -391,7 +462,7 @@ const addDays = (day, n) => iso(new Date(Date.parse(day + "T00:00:00Z") + n * DA
 const fmtDay = (day) => new Date(day + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 const num = (v) => (v === undefined || v === null || Number.isNaN(v) ? "–" : Math.round(v).toLocaleString("en-GB"));
 const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "–");
-const SOURCE_NAMES = { revenuecat: "RevenueCat", apple_sales: "Apple downloads", apple_analytics: "Apple page views and links", posthog: "PostHog", sentry: "Sentry" };
+const SOURCE_NAMES = { revenuecat: "RevenueCat", apple_sales: "Apple downloads", apple_analytics: "Apple page views and links", posthog: "PostHog", sentry: "Sentry", fastlane: "Fastlane" };
 
 let state = { days: {}, posts: [], status: [], plan: {} };
 
@@ -606,6 +677,7 @@ async function load() {
   const days = {};
   for (const r of data.days) (days[r.day] ??= {})[r.source] = r.data;
   state = { days, posts: data.posts, status: data.status, plan: data.plan || {}, heard: data.heard || [] };
+  await loadSocial();
   $("app").hidden = false; $("refresh").hidden = false;
   render();
 }
@@ -615,7 +687,7 @@ $("refresh").addEventListener("click", async () => {
   b.disabled = true; b.textContent = "Refreshing…";
   // wait at most 25 seconds: a slow service mustn't freeze the page; it then shows what's saved
   const giveUp = new Promise((done) => setTimeout(done, 25000));
-  try { await Promise.race([sb.functions.invoke("dashboard-collect", { body: {} }), giveUp]); } catch (_) { /* the page still reloads what's saved */ }
+  try { await Promise.race([Promise.allSettled(["dashboard-collect", "dashboard-social"].map((name) => sb.functions.invoke(name, { body: {} }))), giveUp]); } catch (_) { /* the page still reloads what's saved */ }
   await load();
   b.disabled = false; b.textContent = "Refresh";
 });
@@ -628,7 +700,7 @@ const trialsAfter = (day) => { let s = 0, any = false; for (let n = 0; n <= 2; n
 // ---------- render ----------
 
 function render() {
-  renderStatus(); renderKpis(); renderHookChart(); renderScoreboard(); renderHeard(); renderPlan(); renderCompare(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel();
+  renderMorning(); renderStatus(); renderKpis(); renderHookChart(); renderScoreboard(); renderHeard(); renderPlan(); renderCompare(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel();
 }
 
 function renderStatus() {
@@ -794,7 +866,7 @@ function renderPosts() {
       if (!armed) { armed = true; del.textContent = "Sure?"; setTimeout(() => { armed = false; del.textContent = "Delete"; }, 3000); return; }
       await sb.rpc("dashboard_post_delete", { p_id: p.id }); load();
     });
-    const td = el("td"); const btns = el("div", { class: "row-btns" }); btns.append(edit, del); td.append(btns); tr.append(td);
+    const td = el("td"); const btns = el("div", { class: "row-btns" }); btns.append(edit); if (!p.source_id) btns.append(del); /* Fastlane’s would only come back */ td.append(btns); tr.append(td);
     body.append(tr);
   }
   const list = $("accounts"); list.replaceChildren(...[...accounts].map((a) => el("option", { value: a })));
@@ -892,25 +964,26 @@ function postedAt(p) {
 }
 
 // An Instagram post's result from its views: "early" for its first 24 hours, null for TikTok or with no views yet.
-function postResult(p, now) {
+function postResult(p, now, limits = { winner: 1500, low: 500 }) {
   if (!isInstagram(p.account)) return null;
   if (now - postedAt(p) < 24 * 3600 * 1000) return "early";
-  if (typeof p.views !== "number") return null;
-  return p.views > 1500 ? "win" : p.views >= 500 ? "test" : "flop";
+  const views = p.source_id ? p.views_24h : p.views; // Fastlane's posts are judged by their 24-hour number
+  if (typeof views !== "number") return null;
+  return views > limits.winner ? "win" : views >= limits.low ? "test" : "flop";
 }
 
 // One line per hook type over the Instagram posts old enough to score, best average first.
-function scoreboard(posts, now, downloadsAfter) {
+function scoreboard(posts, now, downloadsAfter, limits) {
   const groups = {};
   for (const p of posts) {
-    const result = postResult(p, now);
+    const result = postResult(p, now, limits);
     if (!p.hook_type || !result || result === "early") continue;
     (groups[p.hook_type] ??= []).push({ p, result });
   }
   return Object.entries(groups).map(([type, list]) => {
     const downloads = list.map(({ p }) => downloadsAfter(p)).filter((v) => typeof v === "number");
     return {
-      type, tries: list.length, views: list.reduce((s, { p }) => s + p.views, 0) / list.length,
+      type, tries: list.length, views: list.reduce((s, { p }) => s + (p.source_id ? p.views_24h : p.views), 0) / list.length,
       downloads: downloads.length ? downloads.reduce((s, v) => s + v, 0) : undefined,
       next: list.some((x) => x.result === "win") ? "Make 3 more" : list.length >= 3 && list.every((x) => x.result === "flop") ? "Drop" : "Keep testing",
     };
@@ -1076,16 +1149,16 @@ async function savePostStats(changes, msgEl) {
 }
 
 function resultCell(p) {
-  const result = postResult(p, Date.now());
+  const result = postResult(p, Date.now(), social.limits);
   const td = el("td", { class: "l" });
-  if (result) td.append(el("span", { class: "res " + result }, { early: "Too early", win: "Winner", test: "Keep testing", flop: "Flop" }[result]));
+  if (result) td.append(el("span", { class: "res " + result }, { early: "Too early", win: "Winner", test: "Try again", flop: "Low" }[result]));
   else td.textContent = "–";
   return td;
 }
 
 function renderScoreboard() {
   const body = $("scoreRows"); body.replaceChildren();
-  const rows = scoreboard(state.posts, Date.now(), (p) => creditAfter(p, state.posts, downloadsOn, daysAgo(0)));
+  const rows = scoreboard(state.posts, Date.now(), (p) => creditAfter(p, state.posts, downloadsOn, daysAgo(0)), social.limits);
   if (!rows.length) { const tr = el("tr"); tr.append(el("td", { class: "muted", colspan: "5" }, "No posts old enough to score yet")); body.append(tr); return; }
   for (const x of rows) {
     const tr = el("tr"), next = el("td", { style: "text-align:left" });
@@ -1156,6 +1229,329 @@ $("statsForm").addEventListener("submit", async (e) => {
   } finally { importing = false; }
 });
 
+// ---------- social videos: the Morning tab ----------
+// social start (pure: also run by scripts/dashboard-social.test.ts)
+const H = 3600 * 1000;
+const PEOPLE = { lucy: "Lucy", sara: "Sara", isma: "Isma" };
+const personOf = (account) => (/lucy/i.test(account || "") ? "lucy" : /sara/i.test(account || "") ? "sara" : /brand|isma/i.test(account || "") ? "isma" : null);
+const postMs = (p) => (p.posted_at ? Date.parse(p.posted_at) : postedAt(p));
+
+/** A posting day runs 5am to 5am UK time: the night's last videos go out after midnight and belong to that evening. */
+const postingDay = (ms) => new Date(ms - 5 * H).toLocaleDateString("sv-SE", { timeZone: "Europe/London" });
+
+/** The same words, whatever their capitals, emoji and punctuation, are the same hook, face, clip or format. */
+const sameKey = (text) => String(text || "").toLowerCase().replace(/[’']/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/**
+ * One entry per video, with its Instagram and TikTok posts together. Fastlane's are paired by its own id (video_id);
+ * those logged by hand by their video number within 3 days on the same person's accounts.
+ */
+function socialVideos(rows, posts) {
+  const list = rows.map((v) => ({ id: v.id, person: v.account, hook: v.hook || v.auto_hook || "", face: v.face || "", clip: v.clip || "", format: v.format || "", status: v.status, thumb: v.thumb_url, length: v.length_s, at: v.goes_at ? Date.parse(v.goes_at) : null, posts: [] }));
+  const byId = new Map(list.map((v) => [v.id, v]));
+  for (const p of posts) if (byId.has(p.video_id)) byId.get(p.video_id).posts.push(p);
+  for (const p of posts) {
+    if (byId.has(p.video_id)) continue;
+    const person = personOf(p.account);
+    if (!person) continue;
+    const app = isInstagram(p.account);
+    let v = p.video_no ? list.find((x) => x.person === person && x.posts.some((q) => q.video_no === p.video_no && Math.abs(postMs(q) - postMs(p)) < 72 * H) && !x.posts.some((q) => isInstagram(q.account) === app)) : null;
+    if (!v) { v = { id: null, person, hook: "", face: "", clip: "", format: "", status: "posted", thumb: null, length: p.length_s, at: null, posts: [] }; list.push(v); }
+    v.posts.push(p);
+  }
+  for (const v of list) {
+    v.ig = v.posts.find((p) => isInstagram(p.account)) || null;
+    v.tt = v.posts.find((p) => !isInstagram(p.account)) || null;
+    v.hook ||= v.posts.find((p) => p.hook)?.hook || "";
+    if (v.posts.length) v.at = Math.min(...v.posts.map(postMs));
+    v.key = v.id ? "v" + v.id : "p" + v.posts[0]?.id;
+  }
+  return list.filter((v) => v.at !== null && v.status !== "cancelled").sort((a, b) => b.at - a.at);
+}
+
+/**
+ * How a video did, by its Instagram views at 24 hours: win, try, low, or why there's no verdict: planned, failed,
+ * noig (no Instagram post), early, missed (nothing was read around its 24th hour). Numbers typed in by hand count as
+ * the 24-hour ones, which is when they're noted down.
+ */
+function judge(v, limits, now) {
+  if (!v.posts.length) return { result: v.status === "failed" ? "failed" : "planned" };
+  if (!v.ig) return { result: "noig" };
+  const auto = !!v.ig.source_id, age = now - postMs(v.ig);
+  const views = auto ? v.ig.views_24h : v.ig.views;
+  if (age < 24 * H || (auto && typeof views !== "number" && age < 27 * H)) return { result: "early", views: v.ig.views, due: postMs(v.ig) + 24 * H };
+  if (typeof views !== "number") return { result: "missed", views: v.ig.views };
+  return { result: views > limits.winner ? "win" : views >= limits.low ? "try" : "low", views };
+}
+const judged = (j) => ["win", "try", "low"].includes(j.result);
+
+function median(values) {
+  const s = [...values].sort((a, b) => a - b), m = s.length >> 1;
+  return !s.length ? undefined : s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+/** Hooks, clips, faces or formats by their typical (middle) views, best first. Fewer than 3 uses is too early to tell. */
+function rank(videos, field, limits, now) {
+  const groups = new Map();
+  for (const v of videos) {
+    const k = sameKey(v[field]), j = judge(v, limits, now);
+    if (!k || !judged(j)) continue;
+    if (!groups.has(k)) groups.set(k, { key: k, name: v[field], uses: [] });
+    groups.get(k).uses.push({ ...j, at: v.at, person: v.person });
+  }
+  return [...groups.values()].map((g) => {
+    g.uses.sort((a, b) => b.at - a.at);
+    return { ...g, times: g.uses.length, typical: median(g.uses.map((u) => u.views)), wins: g.uses.filter((u) => u.result === "win").length, early: g.uses.length < 3,
+      stop: g.uses.length >= 3 && g.uses.slice(0, 3).every((u) => u.result === "low") };
+  }).sort((a, b) => b.typical - a.typical || b.times - a.times);
+}
+
+/** When each clip last went out (or is planned) on each account, and the day it's free again, 2 weeks on. */
+function clipUse(videos) {
+  const last = new Map();
+  for (const v of videos) {
+    const k = sameKey(v.clip);
+    if (!k || v.status === "failed") continue;
+    const id = v.person + "|" + k, had = last.get(id);
+    if (!had || v.at > had.at) last.set(id, { key: k, clip: v.clip, person: v.person, at: v.at });
+  }
+  return [...last.values()].map((c) => ({ ...c, free: c.at + 14 * 24 * H })).sort((a, b) => b.at - a.at);
+}
+
+/** Winning hooks to remake, each with the best face it hasn't had and the best clip it hasn't had that's free. */
+function makeMore(videos, limits, now) {
+  const faces = rank(videos, "face", limits, now), clips = rank(videos, "clip", limits, now), used = clipUse(videos);
+  const best = (list, names) => { const place = (k) => { const i = list.findIndex((x) => x.key === k); return i < 0 ? list.length : i; }; return [...names.entries()].sort((a, b) => place(a[0]) - place(b[0]))[0]?.[1]; };
+  return rank(videos, "hook", limits, now).filter((h) => h.wins && !h.stop).map((h) => {
+    const person = h.uses.find((u) => u.result === "win").person;
+    const theirs = videos.filter((v) => v.person === person), had = theirs.filter((v) => sameKey(v.hook) === h.key);
+    const options = (field, ok) => new Map(theirs.filter((v) => v[field] && !had.some((x) => sameKey(x[field]) === sameKey(v[field])) && ok(sameKey(v[field]))).map((v) => [sameKey(v[field]), v[field]]));
+    return { ...h, person, face: best(faces, options("face", () => true)), clip: best(clips, options("clip", (k) => (used.find((c) => c.person === person && c.key === k)?.free ?? 0) <= now)) };
+  });
+}
+
+/** What's wrong with the numbers coming in, or null. `last` is when they last arrived. */
+function feedProblem(status, now) {
+  if (!status) return { stopped: true, last: null, text: "Fastlane isn’t connected yet." };
+  const last = status.last_ok ? Date.parse(status.last_ok) : null;
+  if (!last || now - last > 3 * H) return { stopped: true, last, text: status.ok ? "The hourly update hasn’t run." : status.message };
+  return status.ok ? null : { stopped: false, last, text: status.message };
+}
+// social end
+
+const RESULT_NAMES = { win: "Winner", try: "Try again", low: "Low", early: "Too early", planned: "Planned", failed: "Didn’t post", noig: "No Instagram", missed: "No 24h number" };
+const RESULT_CLASS = { win: "win", try: "try", low: "flop", failed: "flop" };
+const LABELS = [["face", "Face"], ["clip", "App clip"], ["format", "Format"]];
+let social = { videos: [], posts: [], limits: { winner: 1500, low: 500 } }, socialError = false;
+let who = "all", openVideo = null, showAllRanks = {}, allShown = 6;
+const clock = (ms) => new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+const dayClock = (ms) => new Date(ms).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+const ukDay = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" });
+
+async function loadSocial() {
+  try {
+    const { data, error } = await sb.rpc("dashboard_social_read");
+    if (error) throw error;
+    social = data; socialError = false;
+  } catch (_) { socialError = true; }
+}
+
+const allVideos = () => socialVideos(social.videos, social.posts);
+const myVideos = () => allVideos().filter((v) => who === "all" || v.person === who);
+const missing = (v) => LABELS.filter(([k]) => !v[k]).map(([, name]) => name.toLowerCase());
+
+function renderMorning() {
+  const now = Date.now(), videos = myVideos(), limits = social.limits;
+  // the numbers: arriving, or a clear warning with when they last did
+  const warn = $("mWarn"); warn.replaceChildren();
+  const problem = socialError ? { stopped: true, last: null, text: "The page couldn’t load the videos. Try Refresh." } : feedProblem(state.status.find((s) => s.source === "fastlane"), now);
+  if (problem) {
+    const box = el("div", { class: "warn", role: "alert" });
+    box.append(el("b", {}, problem.stopped ? "Numbers aren’t coming in" : "Something needs a look"), document.createTextNode((problem.text || "").replace(/\.?$/, ".") + (problem.last ? ` Last updated ${dayClock(problem.last)}.` : problem.stopped && !socialError ? " No numbers have arrived yet." : "")));
+    warn.append(box);
+  }
+  $("mFresh").textContent = problem ? "" : `Lucy and Sara updated ${clock(Date.parse(state.status.find((s) => s.source === "fastlane").last_ok))}`;
+  document.querySelectorAll("#mWho button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.who === who)));
+  if (document.activeElement !== $("limWin")) $("limWin").value = limits.winner;
+  if (document.activeElement !== $("limLow")) $("limLow").value = limits.low;
+
+  // yesterday, and the day before, whose results are final by the morning
+  const yesterday = addDays(postingDay(now), -1), before = addDays(yesterday, -1);
+  const score = (v) => { const j = judge(v, limits, now); return j.views ?? -1; };
+  const on = (day) => videos.filter((v) => postingDay(v.at) === day && v.status !== "scheduled").sort((a, b) => score(b) - score(a));
+  const late = on(yesterday).map((v) => judge(v, limits, now)).filter((j) => j.result === "early");
+  $("mDayTitle").textContent = `Yesterday’s videos · ${fmtDay(yesterday)}`;
+  $("mDaySub").textContent = late.length ? `Best first. Views so far: ${late.length === 1 ? "one is" : late.length + " are"} judged at 24 hours, the last at ${clock(Math.max(...late.map((j) => j.due)))}.` : "Best first, by Instagram views at 24 hours.";
+  fillVideos("mDay", on(yesterday), "No videos went out.");
+  $("mBeforeTitle").textContent = `The day before · ${fmtDay(before)}`;
+  $("mBeforeSub").textContent = "Final results, best first.";
+  fillVideos("mBefore", on(before), "No videos went out.");
+
+  // the last week's videos, and those planned, that still need a label
+  const bare = videos.filter((v) => v.at > now - 7 * 24 * H && missing(v).length);
+  // one being labelled stays until it's closed, so the next tap doesn't land on another video
+  const opened = openVideo?.startsWith("mLabel|") && videos.find((v) => "mLabel|" + v.key === openVideo);
+  if (opened && !bare.includes(opened)) bare.push(opened);
+  bare.sort((a, b) => (b === opened) - (a === opened) || b.at - a.at);
+  $("mLabelCard").hidden = !bare.length;
+  $("mLabelTitle").textContent = `${bare.length} video${bare.length === 1 ? " needs" : "s need"} labels`;
+  fillVideos("mLabel", showAllRanks.mLabel ? bare : bare.slice(0, 3), "");
+  if (bare.length > 3) $("mLabel").append(moreButton("mLabel", bare.length));
+
+  const more = makeMore(videos, limits, now);
+  fillList("mMore", more, "No winning hooks yet.", (h) => {
+    return [el("span", { class: "name" }, h.name), el("span", { class: "n" }, num(h.typical)),
+      el("small", { class: "why" }, `${PEOPLE[h.person]} · won ${h.wins} of ${h.times}. Face: ${h.face || "film a new one"}. Clip: ${h.clip || "pick a new one"}.`)];
+  });
+  fillList("mStop", rank(videos, "hook", limits, now).filter((h) => h.stop), "None right now.", (h) => [el("span", { class: "name" }, h.name), el("span", { class: "n" }, num(h.typical)), el("small", { class: "why" }, `Last three: ${h.uses.slice(0, 3).map((u) => num(u.views)).join(", ")}`)]);
+  for (const [id, field] of [["mHook", "hook"], ["mClip", "clip"], ["mFace", "face"], ["mFormat", "format"]]) {
+    fillList(id, rank(videos, field, limits, now), field === "hook" ? "Nothing has reached 24 hours yet." : `Nothing with a ${field} label has reached 24 hours yet.`, (g) => {
+      const note = el("small", { class: "why" }, `Used ${g.times} time${g.times === 1 ? "" : "s"}${g.wins ? ` · ${g.wins} won` : ""}`);
+      if (g.early) note.append(document.createTextNode(" · "), el("span", { class: "early" }, "too early to tell"));
+      return [el("span", { class: "name" }, g.name), el("span", { class: "n" }, num(g.typical)), note];
+    });
+  }
+
+  const body = $("mClips"); body.replaceChildren();
+  const clips = clipUse(videos);
+  for (const c of clips.slice(0, showAllRanks.mClips ? undefined : 6)) {
+    const tr = el("tr"), days = dayDiff(postingDay(now), postingDay(c.at));
+    const name = el("td", {}, c.clip); name.append(el("small", {}, PEOPLE[c.person]));
+    tr.append(name,
+      el("td", {}, c.at > now ? `Planned ${ukDay(c.at)}` : days <= 0 ? "Today" : days === 1 ? "Yesterday" : `${days} days ago`),
+      el("td", { class: c.free > now ? "wait" : "free" }, c.free > now ? `From ${ukDay(c.free)}` : "Yes"));
+    body.append(tr);
+  }
+  if (!clips.length) { const tr = el("tr"); tr.append(el("td", { colspan: "3", class: "muted" }, "No clips labelled yet.")); body.append(tr); }
+  $("mClipsMore").replaceChildren(...(clips.length > 6 ? [moreButton("mClips", clips.length)] : []));
+
+  fillVideos("mAll", videos.slice(0, allShown), "No videos yet.");
+  if (videos.length > allShown) { const b = el("button", { type: "button", class: "more" }, `Show more (${videos.length - allShown})`); b.addEventListener("click", () => { allShown += 20; renderMorning(); }); $("mAll").append(b); }
+}
+
+function fillList(id, items, empty, parts) {
+  const ul = $(id), limit = window.innerWidth < 760 ? 3 : 5; ul.replaceChildren();
+  if (!items.length) { ul.append(el("li", { class: "muted" }, empty)); return; }
+  for (const x of showAllRanks[id] ? items : items.slice(0, limit)) { const li = el("li"); li.append(...parts(x)); ul.append(li); }
+  if (items.length > limit) {
+    const li = el("li"); li.append(moreButton(id, items.length)); ul.append(li);
+  }
+}
+
+function moreButton(id, count) {
+  const b = el("button", { type: "button", class: "more" }, showAllRanks[id] ? "Show fewer" : `Show all ${count}`);
+  b.addEventListener("click", () => { showAllRanks[id] = !showAllRanks[id]; renderMorning(); });
+  return b;
+}
+
+function fillVideos(id, videos, empty) {
+  const box = $(id); box.replaceChildren();
+  if (!videos.length) { if (empty) box.append(el("p", { class: "muted" }, empty)); return; }
+  for (const v of videos) box.append(videoItem(v, id));
+}
+
+function videoItem(v, place) {
+  const j = judge(v, social.limits, Date.now()), id = place + "|" + v.key, open = openVideo === id;
+  const item = el("div", { class: "vitem" }), row = el("button", { type: "button", class: "vrow", "aria-expanded": String(open) });
+  let thumb = el("span", { class: "vthumb" }, PEOPLE[v.person][0]);
+  if (/^https:\/\//.test(v.thumb || "")) { const fallback = thumb; thumb = el("img", { class: "vthumb", src: v.thumb, alt: "", loading: "lazy" }); thumb.addEventListener("error", () => thumb.replaceWith(fallback)); }
+  const text = el("span"), tags = el("div", { class: "vtags" }), gone = missing(v);
+  tags.append(document.createTextNode([PEOPLE[v.person], v.face, v.clip].filter(Boolean).join(" · ")));
+  if (gone.length) tags.append(document.createTextNode(" · "), el("span", { class: "miss" }, "add " + gone.join(", ")));
+  text.append(el("div", { class: "vhook" }, v.hook || "No hook yet"), tags);
+  const nums = el("span", { class: "vnums" });
+  if (j.result === "planned") nums.append(el("small", {}, ukDay(v.at)), el("small", {}, clock(v.at)));
+  else nums.append(el("b", {}, num(j.views)), el("small", {}, "TikTok " + num(v.tt?.views)));
+  nums.append(el("span", { class: "res " + (RESULT_CLASS[j.result] || "") }, RESULT_NAMES[j.result]));
+  row.append(thumb, text, nums);
+  row.addEventListener("click", () => { openVideo = open ? null : id; renderMorning(); });
+  item.append(row);
+  if (open) item.append(videoPanel(v, j));
+  return item;
+}
+
+/** A video opened: its labels to tap, its numbers and how it grew. */
+function videoPanel(v, j) {
+  const box = el("div", { class: "vedit" }), msg = el("span", { class: "error", role: "status" });
+  const save = async (field, value) => {
+    value = value.trim();
+    if (value === v[field]) return;
+    msg.textContent = "Saving…";
+    try {
+      const { error } = await sb.rpc("dashboard_video_save", { p_id: v.id, p_post_ids: v.posts.map((p) => p.id), p_account: v.person, p_labels: { [field]: value } });
+      if (error) throw error;
+    } catch (_) { msg.textContent = "Couldn’t save that. Try again."; return; }
+    const was = v.posts[0]?.id;
+    await loadSocial();
+    // a video logged by hand gets its own row with its first label: keep it open under its new name
+    if (!v.id && openVideo) { const now = allVideos().find((x) => x.posts.some((p) => p.id === was)); if (now) openVideo = openVideo.split("|")[0] + "|" + now.key; }
+    renderMorning();
+  };
+  for (const [field, name] of LABELS) {
+    const part = el("div"), chips = el("div", { class: "chips" });
+    part.append(el("h4", {}, name), chips);
+    // this account's own first, newest first, so today's pick is usually the first chip
+    const seen = new Map();
+    for (const x of allVideos().filter((x) => x[field]).sort((a, b) => (b.person === v.person) - (a.person === v.person) || b.at - a.at)) if ((field === "format" || x.person === v.person) && !seen.has(sameKey(x[field]))) seen.set(sameKey(x[field]), x[field]);
+    for (const [k, value] of seen) {
+      const on = k === sameKey(v[field]), b = el("button", { type: "button", "aria-pressed": String(on) }, value);
+      b.addEventListener("click", () => save(field, on ? "" : value));
+      chips.append(b);
+    }
+    const input = el("input", { placeholder: "New…", maxlength: "80", "aria-label": "New " + name.toLowerCase(), enterkeyhint: "done" });
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); input.blur(); } });
+    input.addEventListener("blur", () => { if (input.value.trim()) save(field, input.value); });
+    chips.append(input); box.append(part);
+  }
+  const hookPart = el("div"), hook = el("input", { class: "hookin", maxlength: "300", "aria-label": "Hook" });
+  hook.value = v.hook;
+  hook.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); hook.blur(); } });
+  hook.addEventListener("blur", () => save("hook", hook.value));
+  hookPart.append(el("h4", {}, "Hook"), hook); box.append(hookPart, msg);
+
+  for (const [name, p] of [["Instagram", v.ig], ["TikTok", v.tt]]) {
+    if (!p) continue;
+    const line = el("div", { class: "vstats" });
+    const title = /^https:\/\//.test(p.link || "") ? el("a", { href: p.link, target: "_blank", rel: "noopener" }, name) : el("b", {}, name);
+    line.append(title);
+    const stat = (label, value) => { const s = el("span"); s.append(el("b", {}, value), document.createTextNode(" " + label)); line.append(s); };
+    stat("views now", num(p.views));
+    if (p.source_id) stat("at 24 hours", num(p.views_24h));
+    stat("likes", num(p.likes)); stat("comments", num(p.comments));
+    if (name === "Instagram") { stat("saves", num(p.saves)); stat("shares", num(p.shares)); stat("average watch", p.avg_watch_s != null ? p.avg_watch_s + "s" : "–"); stat("skipped", p.skip_rate_pct != null ? p.skip_rate_pct + "%" : "–"); }
+    line.append(el("span", {}, "Posted " + dayClock(postMs(p))));
+    box.append(line);
+  }
+  if (v.posts.some((p) => p.source_id)) { const g = el("div"); box.append(g); drawGrowth(g, v); }
+  return box;
+}
+
+async function drawGrowth(box, v) {
+  let rows;
+  try { const { data, error } = await sb.rpc("dashboard_video_history", { p_post_ids: v.posts.map((p) => p.id) }); if (error) throw error; rows = data; }
+  catch (_) { box.append(el("p", { class: "muted" }, "Couldn’t load its growth.")); return; }
+  const lines = [["ig", v.ig], ["tt", v.tt]].filter(([, p]) => p).map(([k, p]) => [k, rows.filter((r) => r.post_id === p.id && typeof r.views === "number").map((r) => [Date.parse(r.at) - postMs(p), r.views])]).filter(([, pts]) => pts.length > 1);
+  if (!lines.length) { box.append(el("p", { class: "muted" }, "Its growth shows here after a couple of hours.")); return; }
+  const W = 600, HT = 90, maxX = Math.max(...lines.flatMap(([, p]) => p.map((x) => x[0]))), maxY = Math.max(1, ...lines.flatMap(([, p]) => p.map((x) => x[1])));
+  const svg = svgEl("svg", { class: "grow-line", viewBox: `0 0 ${W} ${HT}`, role: "img", "aria-label": "Views since posting" });
+  for (const [k, pts] of lines) svg.append(svgEl("path", { class: k, d: pts.map(([x, y], i) => `${i ? "L" : "M"}${((x / maxX) * W).toFixed(1)} ${(HT - 20 - (y / maxY) * (HT - 26)).toFixed(1)}`).join("") }));
+  const span = maxX / H;
+  svg.append(svgEl("text", { x: 0, y: HT - 4 }, "Posted"), svgEl("text", { x: W, y: HT - 4, "text-anchor": "end" }, span < 72 ? `${Math.round(span)} hours` : `${Math.round(span / 24)} days`));
+  const key = el("div", { class: "legend" }); key.innerHTML = "<span><i class=\"ig\"></i>Instagram</span><span><i class=\"tt\"></i>TikTok</span>";
+  box.append(svg, key);
+}
+
+document.querySelectorAll("#mWho button").forEach((b) => b.addEventListener("click", () => { who = b.dataset.who; openVideo = null; allShown = 6; renderMorning(); }));
+for (const id of ["limWin", "limLow"]) $(id).addEventListener("change", async () => {
+  const read = (x) => (/^\d{1,3}(,?\d{3})*$|^\d+$/.test($(x).value.trim()) ? Number($(x).value.replace(/,/g, "")) : NaN);
+  const winner = read("limWin"), low = read("limLow"), before = social.limits;
+  if (Number.isNaN(winner) || Number.isNaN(low) || low > winner) { $("limMsg").textContent = "Low must be a number below Winner."; return; }
+  $("limMsg").textContent = ""; social.limits = { winner, low }; render();
+  let failed = false;
+  try { const { error } = await sb.rpc("dashboard_limits_set", { p_winner: winner, p_low: low }); failed = !!error; } catch (_) { failed = true; }
+  if (failed) { social.limits = before; render(); $("limMsg").textContent = "Couldn’t save the limits. Try again."; }
+});
+
 const NS = "http://www.w3.org/2000/svg";
 function svgEl(tag, attrs = {}, text) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; }
 
@@ -1191,23 +1587,22 @@ function renderHookChart() {
 }
 
 function openTab(name) {
-  const tabs = { numbers: "Numbers", schedule: "Schedule", rules: "Rules", tips: "Tips" };
-  if (!tabs[name]) name = "numbers";
+  const tabs = { morning: "Morning", numbers: "Numbers", schedule: "Schedule", rules: "Rules", tips: "Tips" };
+  if (!tabs[name]) name = "morning";
   for (const [key, id] of Object.entries(tabs)) {
     $("tab" + id).hidden = key !== name;
     $("tabBtn" + id).setAttribute("aria-selected", String(key === name));
   }
   const strip = $("tabBtn" + tabs[name]).parentElement, btn = $("tabBtn" + tabs[name]);
   strip.scrollLeft = Math.max(0, btn.offsetLeft - strip.offsetLeft - (strip.clientWidth - btn.offsetWidth) / 2);
-  try { localStorage.setItem("dashboardTab", name); } catch (_) { /* private window: not remembered */ }
   if (name === "schedule") { planScrolled = false; renderPlan(); } else if (name === "numbers") { renderChart(); renderHookChart(); }
 }
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
-  history.replaceState(null, "", b.dataset.tab === "numbers" ? location.pathname : "#" + b.dataset.tab);
+  history.replaceState(null, "", b.dataset.tab === "morning" ? location.pathname : "#" + b.dataset.tab);
   openTab(b.dataset.tab);
 }));
-let firstTab = ["schedule", "rules", "tips"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "numbers";
-if (!location.hash) { try { firstTab = localStorage.getItem("dashboardTab") || "numbers"; } catch (_) { /* default */ } }
+// Without a tab in the address the page opens on Morning (26 Dec 2026): it's the daily check.
+const firstTab = location.hash.slice(1) || "morning";
 openTab(firstTab);
 
 $("pDate").value = daysAgo(0);
