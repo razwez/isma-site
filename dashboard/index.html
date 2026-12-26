@@ -432,6 +432,24 @@
       </table></div>
     </div>
 
+    <div class="card" style="margin-bottom:16px">
+      <div class="plan-head">
+        <div>
+          <h2>Where new users quit</h2>
+          <p class="sub">Each new person counts once, at the furthest screen they reached. Only people on app version 1.0.1 or later, so it starts filling once that’s live. Updates twice a day.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Which days">
+          <button type="button" data-steps="7" aria-pressed="false">7 days</button>
+          <button type="button" data-steps="30" aria-pressed="true">30 days</button>
+        </div>
+      </div>
+      <p id="stepNote" style="margin:14px 0 10px;font-weight:700"></p>
+      <div class="scroll"><table>
+        <thead><tr><th>Screen</th><th>Reached</th><th>Quit</th><th>Quit %</th><th style="text-align:left">Still here</th></tr></thead>
+        <tbody id="stepRows"></tbody>
+      </table></div>
+    </div>
+
     <div class="grid two">
       <div class="card">
         <h2>Tracking links</h2>
@@ -700,7 +718,7 @@ const trialsAfter = (day) => { let s = 0, any = false; for (let n = 0; n <= 2; n
 // ---------- render ----------
 
 function render() {
-  renderMorning(); renderStatus(); renderKpis(); renderHookChart(); renderScoreboard(); renderHeard(); renderPlan(); renderCompare(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel();
+  renderMorning(); renderStatus(); renderKpis(); renderHookChart(); renderScoreboard(); renderHeard(); renderPlan(); renderCompare(); renderChart(); renderPosts(); renderDays(); renderLinks(); renderFunnel(); renderSteps();
 }
 
 function renderStatus() {
@@ -936,6 +954,64 @@ function renderFunnel() {
     const track = el("div", { class: "track" }); const fill = el("div", { class: "fill", style: `width:${first ? Math.min(100, (v / first) * 100) : 0}%` }); track.append(fill);
     step.append(row, track); box.append(step);
   });
+}
+
+// ---------- where new users quit ----------
+// steps start (pure: also run by scripts/dashboard-steps.test.ts)
+// The app's onboarding screens in order (STEPS in src/hooks/useOnboarding.ts), then the three steps after them.
+const STEP_NAMES = {
+  hello: "Welcome", listen: "What Isma means", why: "Why learn Arabic", dialect: "Which Arabic", level: "How much they know",
+  hard: "What makes it hard", heard: "Where they heard of Isma", check: "Word check", result: "Word check result", goal: "Goal date",
+  minutes: "Minutes a day", reminder: "Reminder time", building: "Building the plan", plan: "Your plan", tryFree: "Try it for free",
+  trialBell: "Trial reminder", paywall: "Paywall", subscribed: "Started a trial or paid", signedIn: "Signed in",
+};
+const SCREENS = 16; // the rest come after onboarding
+const ENOUGH = 20; // people, before calling anything the biggest drop
+
+// Days of {furthest step: people} as one row per step. Someone who reached a step reached every one before it.
+function stepRows(days) {
+  const at = {};
+  for (const d of days) for (const [k, v] of Object.entries(d || {})) at[k] = (at[k] || 0) + v;
+  const names = Object.values(STEP_NAMES);
+  let reached = Object.values(at).reduce((a, b) => a + b, 0);
+  const rows = names.map((name, i) => {
+    const last = i === names.length - 1, quit = at[i + 1] || 0;
+    const row = { name, reached, quit: last ? null : quit, share: last || !reached ? null : quit / reached, worst: false };
+    reached -= quit;
+    return row;
+  });
+  const worst = rows.slice(0, SCREENS).filter((r) => r.reached >= ENOUGH && r.quit).sort((a, b) => b.quit - a.quit)[0];
+  if (worst) worst.worst = true;
+  return rows;
+}
+// steps end
+
+let stepDays = 30;
+for (const b of document.querySelectorAll("[data-steps]")) b.addEventListener("click", () => {
+  stepDays = Number(b.dataset.steps);
+  for (const o of document.querySelectorAll("[data-steps]")) o.setAttribute("aria-pressed", String(o === b));
+  renderSteps();
+});
+
+function renderSteps() {
+  const days = Array.from({ length: stepDays }, (_, n) => get(daysAgo(n), "posthog", "steps"));
+  const rows = stepRows(days), all = rows[0].reached, body = $("stepRows"), note = $("stepNote");
+  body.replaceChildren();
+  if (!all) {
+    note.textContent = "";
+    const tr = el("tr"); tr.append(el("td", { class: "muted", colspan: "5", style: "white-space:normal" }, "Nobody new on version 1.0.1 yet")); body.append(tr);
+    return;
+  }
+  const worst = rows.find((r) => r.worst);
+  note.textContent = worst ? `Biggest drop in onboarding: ${worst.name}. ${num(worst.quit)} of ${num(worst.reached)} quit there.`
+    : all < ENOUGH ? `Only ${num(all)} new ${all === 1 ? "person" : "people"} so far: too early to tell.` : "Nobody has quit during onboarding.";
+  for (const r of rows) {
+    const tr = el("tr", r.worst ? { style: "background:var(--bad-tint)" } : {});
+    const bar = el("div", { class: "hbar" }); bar.append(el("i", { style: `width:${(r.reached / all) * 100}%` }));
+    const cell = el("td", { style: "text-align:left" }); cell.append(bar);
+    tr.append(el("td", {}, r.name), el("td", { class: "lead" }, num(r.reached)), el("td", r.worst ? { class: "lead" } : {}, r.quit === null ? "–" : num(r.quit)), el("td", {}, r.share === null ? "–" : pct(r.quit, r.reached)), cell);
+    body.append(tr);
+  }
 }
 
 // ---------- post numbers: hook tags, views, saves, follows (Posts table) ----------
